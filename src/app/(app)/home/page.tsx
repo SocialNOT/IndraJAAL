@@ -20,21 +20,36 @@ interface Message {
 
 const dailyFeatures = [
     { 
-        id: 'vedanta-wisdom',
-        title: 'Wisdom of the Day',
-        description: '"The Self is not known through the study of scriptures, nor through subtlety of the intellect, nor through much learning."',
+        id: 'knowledge-quote',
+        title: 'Knowledge',
+        description: 'The Self is not known through the study of scriptures, but by the Self which prays to it.',
+        href: '/library'
     },
     { 
-        id: 'daily-shloka',
-        title: 'Daily Shloka',
-        description: 'ॐ पूर्णमदः पूर्णमिदं पूर्णात्पूर्णमुदच्यते ।',
+        id: 'shastra-quote',
+        title: 'Shastra',
+        description: 'A mantra is a tool to train the mind and connect with the subtle energies of the universe.',
+        href: '/shastra'
     },
     { 
-        id: 'ayurveda-tip',
-        title: 'Ayurveda Tip',
-        description: 'Start your day with a glass of warm water to kindle your agni (digestive fire).',
+        id: 'psychology-quote',
+        title: 'Psychology',
+        description: 'Yoga is the stilling of the changing states (vrittis) of the mind.',
+        href: '/psychology'
     },
-]
+    { 
+        id: 'ayurveda-quote',
+        title: 'Ayurveda',
+        description: 'When diet is wrong, medicine is of no use. When diet is correct, medicine is of no need.',
+        href: '/ayurveda'
+    },
+    { 
+        id: 'science-quote',
+        title: 'Science',
+        description: 'Meditation can physically change the brain\'s structure, a phenomenon known as neuroplasticity.',
+        href: '/science'
+    }
+];
 
 
 export default function HomePage() {
@@ -99,7 +114,8 @@ export default function HomePage() {
                 {dailyFeatures.map(feature => {
                     const image = PlaceHolderImages.find(img => img.id === feature.id);
                     return (
-                        <Card key={feature.id} className="overflow-hidden hover:bg-muted/50 transition-colors cursor-pointer">
+                      <Link href={feature.href} key={feature.id}>
+                        <Card className="overflow-hidden hover:bg-muted/50 transition-colors cursor-pointer">
                            {image && (
                              <div className="relative h-32 w-full">
                                 <Image 
@@ -115,9 +131,10 @@ export default function HomePage() {
                              <CardTitle className="font-headline text-lg">{feature.title}</CardTitle>
                            </CardHeader>
                            <CardContent>
-                             <p className="text-sm text-muted-foreground">{feature.description}</p>
+                             <p className="text-sm text-muted-foreground italic">"{feature.description}"</p>
                            </CardContent>
                         </Card>
+                      </Link>
                     )
                 })}
             </div>
