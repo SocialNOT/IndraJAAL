@@ -10,3 +10,4 @@ import '@/ai/flows/jnana-guide.ts';
 import '@/ai/flows/mantra-guide.ts';
 import '@/ai/flows/vijnana-guide.ts';
 import '@/ai/flows/vritti-guide.ts';
+import '@/ai/flows/iks-research-assistant.ts';
