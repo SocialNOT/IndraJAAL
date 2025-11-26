@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Sparkles, Mic, Library, User } from 'lucide-react';
+import { Home, BookOpen, Sun, BrainCircuit, Shield, Microscope, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/home', label: 'Home', icon: Home },
-  { href: '/rituals', label: 'Rituals', icon: Sparkles },
-  { href: '/record', label: 'Record', icon: Mic },
-  { href: '/library', label: 'Library', icon: Library },
+  { href: '/library', label: 'Knowledge', icon: BookOpen },
+  // { href: '/shastra', label: 'Shastra', icon: Sun },
+  // { href: '/psychology', label: 'Psychology', icon: BrainCircuit },
+  // { href: '/ayurveda', label: 'Ayurveda', icon: Shield },
+  // { href: '/science', label: 'Science', icon: Microscope },
   { href: '/profile', label: 'Profile', icon: User },
 ];
 
@@ -29,7 +31,7 @@ export default function BottomNav() {
                   isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <item.icon className={cn("w-6 h-6", item.label === 'Record' && 'w-7 h-7')} />
+                <item.icon className={cn("w-6 h-6")} />
                 <span className="text-xs font-medium">{item.label}</span>
               </div>
             </Link>
