@@ -7,6 +7,7 @@ import { getJnanaGuideResponse, type JnanaGuideInput, type JnanaGuideOutput } fr
 import { getMantraGuideResponse, type MantraGuideInput, type MantraGuideOutput } from '@/ai/flows/mantra-guide';
 import { getVijnanaGuideResponse, type VijnanaGuideInput, type VijnanaGuideOutput } from '@/ai/flows/vijnana-guide';
 import { getVrittiGuideResponse, type VrittiGuideInput, type VrittiGuideOutput } from '@/ai/flows/vritti-guide';
+import { researchIksTopic, type IksResearchInput, type IksResearchOutput } from '@/ai/flows/iks-research-assistant';
 
 
 // A tiny, silent WAV file encoded as a data URI.
@@ -80,5 +81,15 @@ export async function getVrittiGuideResponseAction(input: VrittiGuideInput): Pro
     } catch (error) {
         console.error("Error in vritti guide flow:", error);
         throw new Error('Failed to get response from the guide. Please try again.');
+    }
+}
+
+export async function researchIksTopicAction(input: IksResearchInput): Promise<IksResearchOutput> {
+    try {
+        const result = await researchIksTopic(input);
+        return result;
+    } catch (error) {
+        console.error("Error in IKS research flow:", error);
+        throw new Error('Failed to perform research. Please try again.');
     }
 }
