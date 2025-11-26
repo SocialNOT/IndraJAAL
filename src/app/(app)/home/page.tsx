@@ -5,12 +5,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useRouter } from 'next/navigation';
 import { homeLibrary, libraryCategories } from '@/lib/data/home-library';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Logo } from '@/components/Logo';
 import CategoriesGrid from '@/components/CategoriesGrid';
 
 export default function HomePage() {
-  const [activeTab, setActiveTab] = useState('explore');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const router = useRouter();
 
@@ -37,51 +35,46 @@ export default function HomePage() {
         <p className="text-muted-foreground text-sm">Your primary mentor for navigating ancient wisdom.</p>
       </header>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-1">
-          <TabsTrigger value="explore">Explore</TabsTrigger>
-        </TabsList>
-        <TabsContent value="explore">
-          <AnimatePresence mode="wait">
-            {selectedCategory ? (
-              <motion.div
-                key="books"
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -50 }}
-              >
-                <Card className="h-[calc(100vh-18rem)]">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle>{selectedCategory}</CardTitle>
-                      <button onClick={handleBackToCategories} className="text-sm text-primary hover:underline">Back</button>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3 h-[calc(100vh-23.5rem)] overflow-y-auto p-4">
-                    {filteredLibrary.map((item) => (
-                      <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
-                        <CardHeader>
-                          <CardTitle className="text-base font-headline">{item.title}</CardTitle>
-                        </CardHeader>
-                      </Card>
-                    ))}
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="categories"
-                initial={{ opacity: 0, x: 0 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 50 }}
-                className="h-[calc(100vh-18rem)] overflow-y-auto"
-              >
-                <CategoriesGrid categories={libraryCategories} onCategoryClick={handleCategoryClick} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </TabsContent>
-      </Tabs>
+      <div className="w-full">
+        <AnimatePresence mode="wait">
+          {selectedCategory ? (
+            <motion.div
+              key="books"
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -50 }}
+            >
+              <Card className="h-[calc(100vh-18rem)]">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle>{selectedCategory}</CardTitle>
+                    <button onClick={handleBackToCategories} className="text-sm text-primary hover:underline">Back</button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3 h-[calc(100vh-23.5rem)] overflow-y-auto p-4">
+                  {filteredLibrary.map((item) => (
+                    <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
+                      <CardHeader>
+                        <CardTitle className="text-base font-headline">{item.title}</CardTitle>
+                      </CardHeader>
+                    </Card>
+                  ))}
+                </CardContent>
+              </Card>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="categories"
+              initial={{ opacity: 0, x: 0 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 50 }}
+              className="h-[calc(100vh-16rem)] overflow-y-auto"
+            >
+              <CategoriesGrid categories={libraryCategories} onCategoryClick={handleCategoryClick} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
