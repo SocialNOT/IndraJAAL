@@ -1,33 +1,11 @@
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Sun } from "lucide-react";
-
-const engagementStarters = [
-    "What is a mantra?",
-    "Explain the 'Om' mantra.",
-    "How do I use a mala?",
-];
-
-const mantraLibrary = [
-    {
-        title: "Gayatri Mantra",
-        description: "A highly revered mantra from the Vedas, associated with light and wisdom.",
-    },
-    {
-        title: "Mahamrityunjaya Mantra",
-        description: "A powerful mantra for healing, rejuvenation, and spiritual growth.",
-    },
-    {
-        title: "Om Namah Shivaya",
-        description: "A core mantra in Shaivism, honoring the divine consciousness within.",
-    },
-    {
-        title: "So Hum Mantra",
-        description: "A simple yet profound mantra syncing breath with the sound of the universe.",
-    },
-];
+import { mantraLibrary, engagementStarters } from "@/lib/data/shastra";
 
 export default function ShastraPage() {
   return (
