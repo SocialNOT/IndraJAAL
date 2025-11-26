@@ -1,59 +1,33 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Logo } from '@/components/Logo';
-import { getUniversalGuideResponseAction } from '@/app/actions';
-import { Bot, User, Hourglass } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter } from 'next/navigation';
 import { homeLibrary, libraryCategories } from '@/lib/data/home-library';
-
-interface Message {
-  role: 'user' | 'bot';
-  content: string;
-}
+import { AnimatePresence, motion } from 'framer-motion';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Logo } from '@/components/Logo';
+import CategoriesGrid from '@/components/CategoriesGrid';
 
 export default function HomePage() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [activeLibraryTab, setActiveLibraryTab] = useState(libraryCategories[0]);
+  const [activeTab, setActiveTab] = useState('explore');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const router = useRouter();
-
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim()) return;
-
-    const userMessage: Message = { role: 'user', content: input };
-    setMessages(prev => [...prev, userMessage]);
-    setInput('');
-    setIsLoading(true);
-
-    try {
-      const response = await getUniversalGuideResponseAction({ query: input });
-      const botMessage: Message = { role: 'bot', content: response.response };
-      setMessages(prev => [...prev, botMessage]);
-    } catch (error) {
-      const errorMessage: Message = {
-        role: 'bot',
-        content: 'Sorry, I encountered an error. Please try again.',
-      };
-      setMessages(prev => [...prev, errorMessage]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleBookClick = (bookTitle: string) => {
     sessionStorage.setItem('selectedBook', bookTitle);
     router.push('/library');
   };
 
-  const filteredLibrary = homeLibrary.filter(item => item.category === activeLibraryTab);
+  const handleCategoryClick = (category: string) => {
+    setSelectedCategory(category);
+  };
+  
+  const handleBackToCategories = () => {
+    setSelectedCategory(null);
+  };
+
+  const filteredLibrary = selectedCategory ? homeLibrary.filter(item => item.category === selectedCategory) : [];
 
   return (
     <div className="container mx-auto max-w-lg p-4 space-y-6">
@@ -63,91 +37,50 @@ export default function HomePage() {
         <p className="text-muted-foreground text-sm">Your primary mentor for navigating ancient wisdom.</p>
       </header>
 
-      <Tabs defaultValue="explore" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-1">
           <TabsTrigger value="explore">Explore</TabsTrigger>
-          <TabsTrigger value="guide">Universal Guide</TabsTrigger>
         </TabsList>
         <TabsContent value="explore">
-          <Card className="h-[calc(100vh-18rem)]">
-              <Tabs value={activeLibraryTab} onValueChange={setActiveLibraryTab} className="w-full">
-                <div className="p-2 overflow-x-auto">
-                    <TabsList className="w-max">
-                    {libraryCategories.map(category => (
-                        <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
-                    ))}
-                    </TabsList>
-                </div>
-                <CardContent className="space-y-3 h-[calc(100vh-23.5rem)] overflow-y-auto p-4">
-                    {filteredLibrary.map((item) => (
-                    <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
-                        <CardHeader>
-                            <CardTitle className="text-base font-headline">{item.title}</CardTitle>
-                            <CardDescription className="text-xs">{item.description}</CardDescription>
-                        </CardHeader>
-                    </Card>
-                    ))}
-                </CardContent>
-              </Tabs>
-          </Card>
-        </TabsContent>
-        <TabsContent value="guide">
-          <Card className="flex flex-col h-[calc(100vh-18rem)]">
-             <CardHeader>
-                <CardTitle>Chat with the Universal Guide</CardTitle>
-                <CardDescription>Ask anything, or ask where to begin your journey.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1 p-4 space-y-4 overflow-y-auto">
-              {messages.length === 0 && (
-                <div className="text-center text-muted-foreground h-full flex items-center justify-center">
-                    <p>e.g., "Where should I start?"</p>
-                </div>
-              )}
-              <AnimatePresence>
-                {messages.map((msg, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    className={`flex items-start gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}
-                  >
-                    {msg.role === 'bot' && <Bot className="w-6 h-6 text-primary flex-shrink-0" />}
-                    <div className={`rounded-lg px-3 py-2 text-sm max-w-[80%] ${
-                        msg.role === 'user'
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted'
-                      }`}
-                    >
-                      {msg.content}
+          <AnimatePresence mode="wait">
+            {selectedCategory ? (
+              <motion.div
+                key="books"
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+              >
+                <Card className="h-[calc(100vh-18rem)]">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <CardTitle>{selectedCategory}</CardTitle>
+                      <button onClick={handleBackToCategories} className="text-sm text-primary hover:underline">Back</button>
                     </div>
-                    {msg.role === 'user' && <User className="w-6 h-6 text-primary flex-shrink-0" />}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-              {isLoading && (
-                <div className="flex items-center gap-3">
-                  <Bot className="w-6 h-6 text-primary flex-shrink-0" />
-                  <div className="rounded-lg px-3 py-2 bg-muted">
-                    <Hourglass className="w-4 h-4 animate-spin" />
-                  </div>
-                </div>
-              )}
-            </CardContent>
-            <div className="p-4 border-t">
-              <form onSubmit={handleSendMessage} className="flex gap-2">
-                <Input
-                  value={input}
-                  onChange={e => setInput(e.target.value)}
-                  placeholder="Ask the Universal Guide..."
-                  disabled={isLoading}
-                />
-                <Button type="submit" disabled={isLoading || !input.trim()}>
-                  Send
-                </Button>
-              </form>
-            </div>
-          </Card>
+                  </CardHeader>
+                  <CardContent className="space-y-3 h-[calc(100vh-23.5rem)] overflow-y-auto p-4">
+                    {filteredLibrary.map((item) => (
+                      <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
+                        <CardHeader>
+                          <CardTitle className="text-base font-headline">{item.title}</CardTitle>
+                          <CardDescription className="text-xs">{item.description}</CardDescription>
+                        </CardHeader>
+                      </Card>
+                    ))}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="categories"
+                initial={{ opacity: 0, x: 0 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 50 }}
+                className="h-[calc(100vh-18rem)] overflow-y-auto"
+              >
+                <CategoriesGrid categories={libraryCategories} onCategoryClick={handleCategoryClick} />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </TabsContent>
       </Tabs>
     </div>
