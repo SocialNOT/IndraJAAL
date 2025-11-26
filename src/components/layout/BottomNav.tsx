@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { motion } from "framer-motion";
 
 const navItems = [
-  { href: '/home', label: 'Home', icon: Home },
+  { href: '/', label: 'Home', icon: Home },
   { href: '/research', label: 'Research', icon: FlaskConical },
   { href: '/library', label: 'Knowledge', icon: BookOpen },
   { href: '/shastra', label: 'Shastra', icon: Sun },
@@ -23,7 +23,7 @@ export default function BottomNav() {
     <footer className="fixed bottom-0 left-0 right-0 h-16 bg-background/80 backdrop-blur-sm border-t border-border/50 z-50">
       <nav className="flex justify-around items-center h-full max-w-lg mx-auto">
         {navItems.map((item) => {
-          const isActive = pathname.startsWith(item.href);
+          const isActive = pathname === item.href;
           return (
             <Link key={item.label} href={item.href} className="relative flex-1 h-full flex items-center justify-center">
               <div

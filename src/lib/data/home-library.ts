@@ -1,15 +1,15 @@
 
 export const libraryCategories = [
-    { name: "Vedic Corpus", icon: "ScrollText" },
-    { name: "Darśanas", icon: "Binary" },
-    { name: "Medical Sciences", icon: "Shield" },
-    { name: "Applied Sciences", icon: "FunctionSquare" },
-    { name: "Law & Polity", icon: "Landmark" },
-    { name: "Literature & Linguistics", icon: "Feather" },
-    { name: "Performance Arts", icon: "Music" },
-    { name: "Yoga & Tantra", icon: "PersonStanding" },
-    { name: "Architecture & Crafts", icon: "Palmtree" },
-    { name: "Buddhist & Jain Canons", icon: "Swords" },
+    { name: "Vedic Corpus", icon: "ScrollText", description: "Foundations of Indian wisdom." },
+    { name: "Darśanas", icon: "Binary", description: "The systematic schools of thought." },
+    { name: "Medical Sciences", icon: "Shield", description: "Ayurveda, Siddha, and Rasashastra." },
+    { name: "Applied Sciences", icon: "FunctionSquare", description: "Mathematics, astronomy, and more." },
+    { name: "Law & Polity", icon: "Landmark", description: "Dharmaśāstra and Arthaśāstra." },
+    { name: "Literature & Linguistics", icon: "Feather", description: "Epics, poetry, and grammar." },
+    { name: "Performance Arts", icon: "Music", description: "Music, dance, and aesthetic theory." },
+    { name: "Yoga & Tantra", icon: "PersonStanding", description: "Esoteric and practical traditions." },
+    { name: "Architecture & Crafts", icon: "Palmtree", description: "Vāstu, Shilpa, and applied arts." },
+    { name: "Buddhist & Jain Canons", icon: "Swords", description: "Heterodox and Śramaṇa traditions." },
 ];
 
 export const homeLibrary = [

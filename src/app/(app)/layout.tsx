@@ -1,5 +1,4 @@
 import BottomNav from '@/components/layout/BottomNav';
-import { FloatingOrb } from '@/components/layout/FloatingOrb';
 import type { ReactNode } from 'react';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -7,7 +6,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
-      <FloatingOrb themeId="home" />
       <BottomNav />
     </>
   );

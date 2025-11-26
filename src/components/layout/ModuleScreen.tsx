@@ -3,6 +3,7 @@
 import { ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import BottomNav from "./BottomNav";
+import { FloatingOrb } from "./FloatingOrb";
 
 
 type ModuleScreenProps = {
@@ -58,6 +59,8 @@ export function ModuleScreen({ themeId, header, tabs, content }: ModuleScreenPro
           </AnimatePresence>
         </main>
       </div>
+      
+      <FloatingOrb themeId={themeId} />
 
       <BottomNav />
     </div>
