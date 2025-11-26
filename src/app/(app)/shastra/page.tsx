@@ -24,9 +24,12 @@ export default function ShastraPage() {
   const handleConceptClick = (conceptTitle: string) => {
     const messageContent = `Tell me more about ${conceptTitle}`;
     setGuideInput(messageContent);
-    setMessages([{ role: 'user', content: messageContent }]);
+    setMessages([]); // Clear previous messages
     setActiveTab('guide');
-    handleSendMessage(null, messageContent);
+    // Use a timeout to ensure the tab has switched before sending the message
+    setTimeout(() => {
+        handleSendMessage(null, messageContent);
+    }, 0);
   };
   
   const handleSendMessage = async (e: React.FormEvent | null, message?: string) => {
@@ -56,12 +59,7 @@ export default function ShastraPage() {
 
 
   return (
-    <div className="container mx-auto max-w-lg p-4 space-y-6">
-      <header className="py-4">
-        <h1 className="text-3xl font-headline font-bold text-foreground">Shastra</h1>
-        <p className="text-muted-foreground">Explore the sciences of light and sound.</p>
-      </header>
-
+    <div className="p-4 space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="explore">Explore</TabsTrigger>
@@ -100,7 +98,7 @@ export default function ShastraPage() {
           </Card>
         </TabsContent>
         <TabsContent value="guide">
-          <Card className="flex flex-col h-[calc(100vh-18rem)]">
+          <Card className="flex flex-col h-[calc(100vh-12rem)]">
             <CardHeader>
               <CardTitle>Chat with the Mantra Guide</CardTitle>
             </CardHeader>

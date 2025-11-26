@@ -67,11 +67,7 @@ export default function LibraryPage() {
 
 
   return (
-    <div className="container mx-auto max-w-lg p-4 space-y-6">
-      <header className="py-4">
-        
-      </header>
-
+    <div className="p-4 space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="explore">Explore</TabsTrigger>
@@ -110,7 +106,7 @@ export default function LibraryPage() {
           </Card>
         </TabsContent>
         <TabsContent value="guide">
-          <Card className="flex flex-col h-[calc(100vh-18rem)]">
+          <Card className="flex flex-col h-[calc(100vh-12rem)]">
             <CardHeader>
               <CardTitle>Chat with the Jnana (Knowledge) Guide</CardTitle>
             </CardHeader>
