@@ -3,62 +3,26 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Logo } from '@/components/Logo';
 import { getUniversalGuideResponseAction } from '@/app/actions';
-import { Bot, User, Hourglass, Mic, ArrowRight } from 'lucide-react';
+import { Bot, User, Hourglass, Mic, BookOpen } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { homeLibrary } from '@/lib/data/home-library';
 
 interface Message {
   role: 'user' | 'bot';
   content: string;
 }
 
-const dailyFeatures = [
-    { 
-        id: 'knowledge-quote',
-        title: 'Knowledge',
-        description: 'The Self is not known through the study of scriptures, but by the Self which prays to it.',
-        href: '/library',
-        layout: 'col-span-1'
-    },
-    { 
-        id: 'shastra-quote',
-        title: 'Shastra',
-        description: 'A mantra is a tool to train the mind and connect with the subtle energies of the universe.',
-        href: '/shastra',
-        layout: 'col-span-1'
-    },
-    { 
-        id: 'psychology-quote',
-        title: 'Psychology',
-        description: 'Yoga is the stilling of the changing states (vrittis) of the mind.',
-        href: '/psychology',
-        layout: 'col-span-2'
-    },
-    { 
-        id: 'ayurveda-quote',
-        title: 'Ayurveda',
-        description: 'When diet is wrong, medicine is of no use. When diet is correct, medicine is of no need.',
-        href: '/ayurveda',
-        layout: 'col-span-1'
-    },
-    { 
-        id: 'science-quote',
-        title: 'Science',
-        description: 'Meditation can physically change the brain\'s structure, a phenomenon known as neuroplasticity.',
-        href: '/science',
-        layout: 'col-span-1'
-    }
-];
-
-
 export default function HomePage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,26 +48,9 @@ export default function HomePage() {
     }
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-      },
-    },
+  const handleBookClick = (bookTitle: string) => {
+    sessionStorage.setItem('selectedBook', bookTitle);
+    router.push('/library');
   };
 
   return (
@@ -135,32 +82,25 @@ export default function HomePage() {
               </Card>
             </Link>
 
-            <motion.div
-              className="grid grid-cols-2 gap-4"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              {dailyFeatures.map(feature => (
-                <motion.div key={feature.id} variants={itemVariants} className={feature.layout}>
-                  <Card className="flex flex-col h-full overflow-hidden hover:bg-muted/50 transition-colors cursor-default">
-                    <CardHeader>
-                      <CardTitle className="font-headline text-lg">{feature.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex-grow">
-                      <p className="text-sm text-muted-foreground italic">"{feature.description}"</p>
-                    </CardContent>
-                    <CardFooter>
-                      <Link href={feature.href} className="w-full">
-                        <Button className="w-full">
-                          Engage <ArrowRight className="ml-2" />
-                        </Button>
-                      </Link>
-                    </CardFooter>
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 font-headline">
+                  <BookOpen className="w-6 h-6 text-primary" />
+                  IKS Library
+                </CardTitle>
+                <CardDescription>Explore foundational texts from the Indian Knowledge Systems.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3 max-h-[calc(100vh-28rem)] overflow-y-auto">
+                {homeLibrary.map((item) => (
+                  <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
+                      <CardHeader>
+                          <CardTitle className="text-base font-headline">{item.title}</CardTitle>
+                          <CardDescription className="text-xs">{item.description}</CardDescription>
+                      </CardHeader>
                   </Card>
-                </motion.div>
-              ))}
-            </motion.div>
+                ))}
+              </CardContent>
+            </Card>
           </div>
         </TabsContent>
         <TabsContent value="guide">

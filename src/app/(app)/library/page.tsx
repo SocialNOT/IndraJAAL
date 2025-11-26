@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Book, Sparkles, Bot, User, Hourglass } from "lucide-react";
 import { ancientTexts, engagementStarters } from "@/lib/data/knowledge";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getJnanaGuideResponseAction } from "@/app/actions";
 
@@ -21,12 +21,23 @@ export default function LibraryPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    const selectedBook = sessionStorage.getItem('selectedBook');
+    if (selectedBook) {
+      handleConceptClick(`Tell me about ${selectedBook}`);
+      sessionStorage.removeItem('selectedBook');
+    }
+  }, []);
+
   const handleConceptClick = (conceptTitle: string) => {
-    const messageContent = `Tell me more about ${conceptTitle}`;
+    const messageContent = conceptTitle.startsWith('Tell me more about') ? conceptTitle : `Tell me more about ${conceptTitle}`;
     setGuideInput(messageContent);
-    setMessages([{ role: 'user', content: messageContent }]);
+    setMessages([]); // Clear previous messages
     setActiveTab('guide');
-    handleSendMessage(null, messageContent);
+    // Use a timeout to ensure the tab has switched before sending the message
+    setTimeout(() => {
+        handleSendMessage(null, messageContent);
+    }, 0);
   };
   
   const handleSendMessage = async (e: React.FormEvent | null, message?: string) => {
