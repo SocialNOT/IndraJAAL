@@ -6,8 +6,18 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Shield, Sparkles } from "lucide-react";
 import { ayurvedicConcepts, engagementStarters } from "@/lib/data/ayurveda";
+import { useState } from "react";
 
 export default function AyurvedaPage() {
+  const [activeTab, setActiveTab] = useState('explore');
+  const [guideInput, setGuideInput] = useState('');
+
+  const handleConceptClick = (conceptTitle: string) => {
+    setGuideInput(`Tell me more about ${conceptTitle}`);
+    setActiveTab('guide');
+    // Here you would also trigger the chatbot to send the message
+  };
+
   return (
     <div className="container mx-auto max-w-lg p-4 space-y-6">
       <header className="py-4">
@@ -15,7 +25,7 @@ export default function AyurvedaPage() {
         <p className="text-muted-foreground">Balance your body and mind.</p>
       </header>
 
-      <Tabs defaultValue="explore" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="explore">Explore</TabsTrigger>
           <TabsTrigger value="guide">Vaidya Guide</TabsTrigger>
@@ -40,12 +50,12 @@ export default function AyurvedaPage() {
                     <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Shield className="w-5 h-5 text-primary" /> Ayurvedic Concepts</h3>
                     <div className="space-y-3">
                         {ayurvedicConcepts.map((item) => (
-                        <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors">
-                            <CardHeader>
-                                <CardTitle className="text-base font-headline">{item.title}</CardTitle>
-                                <CardDescription className="text-xs">{item.description}</CardDescription>
-                            </CardHeader>
-                        </Card>
+                          <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleConceptClick(item.title)}>
+                              <CardHeader>
+                                  <CardTitle className="text-base font-headline">{item.title}</CardTitle>
+                                  <CardDescription className="text-xs">{item.description}</CardDescription>
+                              </CardHeader>
+                          </Card>
                         ))}
                     </div>
                 </div>
@@ -63,7 +73,7 @@ export default function AyurvedaPage() {
                  <p className="text-sm text-center text-muted-foreground">Ask a question about health, diet, or doshas.</p>
               </div>
               <div className="flex gap-2">
-                <Input placeholder="Ask the Vaidya Guide..." />
+                <Input value={guideInput} onChange={(e) => setGuideInput(e.target.value)} placeholder="Ask the Vaidya Guide..." />
                 <Button>Send</Button>
               </div>
             </CardContent>

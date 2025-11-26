@@ -6,8 +6,17 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Book, Sparkles } from "lucide-react";
 import { ancientTexts, engagementStarters } from "@/lib/data/knowledge";
+import { useState } from "react";
 
 export default function LibraryPage() {
+  const [activeTab, setActiveTab] = useState('explore');
+  const [guideInput, setGuideInput] = useState('');
+
+  const handleConceptClick = (conceptTitle: string) => {
+    setGuideInput(`Tell me more about ${conceptTitle}`);
+    setActiveTab('guide');
+  };
+
   return (
     <div className="container mx-auto max-w-lg p-4 space-y-6">
       <header className="py-4">
@@ -15,7 +24,7 @@ export default function LibraryPage() {
         <p className="text-muted-foreground">Ancient wisdom, modern insights.</p>
       </header>
 
-      <Tabs defaultValue="explore" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="explore">Explore</TabsTrigger>
           <TabsTrigger value="guide">Jnana Guide</TabsTrigger>
@@ -40,12 +49,12 @@ export default function LibraryPage() {
                     <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Book className="w-5 h-5 text-primary" /> Knowledge Library</h3>
                     <div className="space-y-3">
                         {ancientTexts.map((text) => (
-                        <Card key={text.title} className="hover:bg-muted/50 cursor-pointer transition-colors">
-                            <CardHeader>
-                                <CardTitle className="text-base font-headline">{text.title}</CardTitle>
-                                <CardDescription className="text-xs">{text.description}</CardDescription>
-                            </CardHeader>
-                        </Card>
+                          <Card key={text.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleConceptClick(text.title)}>
+                              <CardHeader>
+                                  <CardTitle className="text-base font-headline">{text.title}</CardTitle>
+                                  <CardDescription className="text-xs">{text.description}</CardDescription>
+                              </CardHeader>
+                          </Card>
                         ))}
                     </div>
                 </div>
@@ -63,7 +72,7 @@ export default function LibraryPage() {
                  <p className="text-sm text-center text-muted-foreground">Ask a question about philosophy or scriptures.</p>
               </div>
               <div className="flex gap-2">
-                <Input placeholder="Ask the Jnana Guide..." />
+                <Input value={guideInput} onChange={(e) => setGuideInput(e.target.value)} placeholder="Ask the Jnana Guide..." />
                 <Button>Send</Button>
               </div>
             </CardContent>

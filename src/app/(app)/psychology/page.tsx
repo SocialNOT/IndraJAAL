@@ -6,8 +6,17 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Brain, Sparkles } from "lucide-react";
 import { mindConcepts, engagementStarters } from "@/lib/data/psychology";
+import { useState } from "react";
 
 export default function PsychologyPage() {
+  const [activeTab, setActiveTab] = useState('explore');
+  const [guideInput, setGuideInput] = useState('');
+
+  const handleConceptClick = (conceptTitle: string) => {
+    setGuideInput(`Tell me more about ${conceptTitle}`);
+    setActiveTab('guide');
+  };
+
   return (
     <div className="container mx-auto max-w-lg p-4 space-y-6">
       <header className="py-4">
@@ -15,7 +24,7 @@ export default function PsychologyPage() {
         <p className="text-muted-foreground">Understand your mental patterns.</p>
       </header>
 
-      <Tabs defaultValue="explore" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="explore">Explore</TabsTrigger>
           <TabsTrigger value="guide">Vritti Guide</TabsTrigger>
@@ -40,12 +49,12 @@ export default function PsychologyPage() {
                     <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Brain className="w-5 h-5 text-primary" /> Mind Concepts</h3>
                     <div className="space-y-3">
                         {mindConcepts.map((item) => (
-                        <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors">
-                            <CardHeader>
-                                <CardTitle className="text-base font-headline">{item.title}</CardTitle>
-                                <CardDescription className="text-xs">{item.description}</CardDescription>
-                            </CardHeader>
-                        </Card>
+                          <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleConceptClick(item.title)}>
+                              <CardHeader>
+                                  <CardTitle className="text-base font-headline">{item.title}</CardTitle>
+                                  <CardDescription className="text-xs">{item.description}</CardDescription>
+                              </CardHeader>
+                          </Card>
                         ))}
                     </div>
                 </div>
@@ -63,7 +72,7 @@ export default function PsychologyPage() {
                  <p className="text-sm text-center text-muted-foreground">Ask a question about your mind or emotions.</p>
               </div>
               <div className="flex gap-2">
-                <Input placeholder="Ask the Vritti Guide..." />
+                <Input value={guideInput} onChange={(e) => setGuideInput(e.target.value)} placeholder="Ask the Vritti Guide..." />
                 <Button>Send</Button>
               </div>
             </CardContent>
