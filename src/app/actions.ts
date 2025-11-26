@@ -1,0 +1,17 @@
+'use server';
+
+import { analyzeVoice, type VoiceDiagnosticOutput } from '@/ai/flows/voice-diagnostic-analysis';
+
+// A tiny, silent WAV file encoded as a data URI.
+const DUMMY_AUDIO_URI = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRhAAAAAA==';
+
+export async function getVoiceAnalysis(): Promise<VoiceDiagnosticOutput> {
+  try {
+    // In a real application, you would pass the user's recorded audio URI here.
+    const result = await analyzeVoice({ audioDataUri: DUMMY_AUDIO_URI });
+    return result;
+  } catch (error) {
+    console.error("Error in voice analysis flow:", error);
+    throw new Error('Failed to analyze voice. Please try again.');
+  }
+}

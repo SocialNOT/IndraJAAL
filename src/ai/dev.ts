@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/voice-diagnostic-analysis.ts';
+import '@/ai/flows/personalized-ritual-generation.ts';
+import '@/ai/flows/multi-agent-insights.ts';
