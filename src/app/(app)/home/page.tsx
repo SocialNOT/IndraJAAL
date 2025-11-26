@@ -68,20 +68,6 @@ export default function HomePage() {
         </TabsList>
         <TabsContent value="explore">
           <div className="space-y-4">
-            <Link href="/record">
-              <Card className="bg-primary/10 border-primary/50 hover:bg-primary/20 transition-colors cursor-pointer">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 font-headline">
-                    <Mic className="w-6 h-6 text-primary" />
-                    Quick Voice Diagnostic
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">Record your voice to get instant insights into your current state of being.</p>
-                </CardContent>
-              </Card>
-            </Link>
-
             <Card>
               <CardContent className="space-y-3 max-h-[calc(100vh-28rem)] overflow-y-auto p-4">
                 {homeLibrary.map((item) => (
