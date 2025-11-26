@@ -69,7 +69,6 @@ export default function LibraryPage() {
   return (
     <div className="container mx-auto max-w-lg p-4 space-y-6">
       <header className="py-4">
-        <h1 className="text-3xl font-headline font-bold text-foreground">Knowledge</h1>
         <p className="text-muted-foreground">Ancient wisdom, modern insights.</p>
       </header>
 
