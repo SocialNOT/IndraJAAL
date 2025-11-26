@@ -83,14 +83,7 @@ export default function HomePage() {
             </Link>
 
             <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 font-headline">
-                  <BookOpen className="w-6 h-6 text-primary" />
-                  IKS Library
-                </CardTitle>
-                <CardDescription>Explore foundational texts from the Indian Knowledge Systems.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3 max-h-[calc(100vh-28rem)] overflow-y-auto">
+              <CardContent className="space-y-3 max-h-[calc(100vh-28rem)] overflow-y-auto p-4">
                 {homeLibrary.map((item) => (
                   <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
                       <CardHeader>
