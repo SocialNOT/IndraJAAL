@@ -1,7 +1,38 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Brain, Sparkles } from "lucide-react";
+
+const engagementStarters = [
+    "What are Vrittis?",
+    "How to manage anxiety?",
+    "Introduce me to journaling.",
+];
+
+const mindConcepts = [
+    {
+        title: "Pramana (Correct Knowledge)",
+        description: "The mental pattern of right perception and valid cognition.",
+    },
+    {
+        title: "Viparyaya (Incorrect Knowledge)",
+        description: "Misconception or wrong knowledge that doesn't correspond to reality.",
+    },
+    {
+        title: "Vikalpa (Imagination)",
+        description: "The pattern of imagination, fantasy, or verbal delusion.",
+    },
+    {
+        title: "Nidra (Deep Sleep)",
+        description: "The mental state of deep, dreamless sleep where consciousness rests.",
+    },
+    {
+        title: "Smriti (Memory)",
+        description: "The recalling of past experiences and impressions.",
+    },
+];
+
 
 export default function PsychologyPage() {
   return (
@@ -17,12 +48,34 @@ export default function PsychologyPage() {
           <TabsTrigger value="guide">Vritti Guide</TabsTrigger>
         </TabsList>
         <TabsContent value="explore">
-          <Card>
+            <Card>
             <CardHeader>
               <CardTitle>Explore Psychology</CardTitle>
+              <CardDescription>Engage with starters or dive into concepts of the mind.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-muted-foreground">Content for psychology exploration coming soon.</p>
+            <CardContent className="space-y-6">
+                <div>
+                    <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Sparkles className="w-5 h-5 text-primary" /> Starters</h3>
+                    <div className="flex flex-wrap gap-2">
+                        {engagementStarters.map(starter => (
+                            <Button key={starter} variant="outline" size="sm">{starter}</Button>
+                        ))}
+                    </div>
+                </div>
+
+                <div>
+                    <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Brain className="w-5 h-5 text-primary" /> Mind Concepts</h3>
+                    <div className="space-y-3">
+                        {mindConcepts.map((item) => (
+                        <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors">
+                            <CardHeader>
+                                <CardTitle className="text-base font-headline">{item.title}</CardTitle>
+                                <CardDescription className="text-xs">{item.description}</CardDescription>
+                            </CardHeader>
+                        </Card>
+                        ))}
+                    </div>
+                </div>
             </CardContent>
           </Card>
         </TabsContent>
