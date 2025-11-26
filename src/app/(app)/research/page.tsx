@@ -3,313 +3,208 @@
 import { useState } from "react";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
-import { researchIksTopicAction } from '@/app/actions';
-import { useToast } from '@/hooks/use-toast';
-import type { IksResearchOutput } from '@/ai/flows/iks-research-assistant';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Hourglass, FileText, Book, Link as LinkIcon, Map, Lightbulb, HelpCircle, ArrowRight, Bot, Sparkles, BrainCircuit } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { ModuleTabs, TabDef } from "@/components/layout/ModuleTabs";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
-type DepthLevel = 'Basic' | 'Intermediate' | 'Advanced' | 'Scholar';
+const tabs: TabDef[] = [
+  { id: "overview", label: "Overview" },
+  { id: "ask", label: "Ask" },
+  { id: "sources", label: "Sources" },
+  { id: "insights", label: "Insights" }
+];
 
 export default function ResearchPage() {
-  const [primaryTopic, setPrimaryTopic] = useState('');
-  const [userScope, setUserScope] = useState('');
-  const [depthLevel, setDepthLevel] = useState<DepthLevel>('Intermediate');
-  const [isLoading, setIsLoading] = useState(false);
-  const [results, setResults] = useState<IksResearchOutput | null>(null);
-  const { toast } = useToast();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!primaryTopic.trim()) {
-      toast({
-        variant: 'destructive',
-        title: 'Missing Topic',
-        description: 'Please enter a primary topic to research.',
-      });
-      return;
-    }
-    setIsLoading(true);
-    setResults(null);
-    try {
-      const response = await researchIksTopicAction({
-        primaryTopic,
-        userScope,
-        depthLevel,
-      });
-      setResults(response);
-    } catch (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Research Failed',
-        description:
-          error instanceof Error ? error.message : 'An unknown error occurred.',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  
-  const handleRelatedTopicClick = (topic: string) => {
-    setPrimaryTopic(topic);
-    setUserScope('');
-    setResults(null);
-    // Trigger a new search
-    setTimeout(() => {
-        const form = document.getElementById('research-form') as HTMLFormElement;
-        form?.requestSubmit();
-    }, 100)
-  }
-
-  const content = (
-    <div className="space-y-6">
-      <Card>
-        <CardContent className="p-4">
-          <form id="research-form" onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="primary-topic">Primary Topic</Label>
-              <Input
-                id="primary-topic"
-                placeholder="e.g., Ayurveda, Sāṅkhya, Nāṭyaśāstra"
-                value={primaryTopic}
-                onChange={(e) => setPrimaryTopic(e.target.value)}
-                disabled={isLoading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="user-scope">Scope (Optional)</Label>
-              <Textarea
-                id="user-scope"
-                placeholder="e.g., focus on its relationship with early Buddhism"
-                value={userScope}
-                onChange={(e) => setUserScope(e.target.value)}
-                disabled={isLoading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="depth-level">Depth Level</Label>
-              <Select
-                value={depthLevel}
-                onValueChange={(value: DepthLevel) => setDepthLevel(value)}
-                disabled={isLoading}
-              >
-                <SelectTrigger id="depth-level">
-                  <SelectValue placeholder="Select depth" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Basic">Basic</SelectItem>
-                  <SelectItem value="Intermediate">Intermediate</SelectItem>
-                  <SelectItem value="Advanced">Advanced</SelectItem>
-                  <SelectItem value="Scholar">Scholar</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Button type="submit" disabled={isLoading} className="w-full">
-              {isLoading ? (
-                <>
-                  <Hourglass className="mr-2 h-4 w-4 animate-spin" />
-                  Researching...
-                </>
-              ) : (
-                'Start Research'
-              )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      <AnimatePresence>
-        {isLoading && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4 text-center">
-                <div className="flex justify-center">
-                  <Bot className="w-12 h-12 text-primary animate-pulse" />
-                </div>
-                <p className="text-muted-foreground">Performing deep research... this may take a moment.</p>
-            </motion.div>
-        )}
-        {results && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
-            <Card>
-              <CardHeader>
-                <CardTitle className="font-headline text-3xl">{results.title}</CardTitle>
-                <CardDescription>Research Report</CardDescription>
-              </CardHeader>
-              <CardContent>
-                 <p className="italic text-muted-foreground">{results.introduction}</p>
-              </CardContent>
-            </Card>
-
-            <Accordion type="multiple" defaultValue={['origin', 'concepts', 'texts', 'related']} className="w-full space-y-4">
-                <Card>
-                    <AccordionItem value="origin" className="border-b-0">
-                        <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2 text-lg"><FileText className="text-primary"/> Origin & History</CardTitle>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0">
-                            <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: results.originAndHistory.replace(/\n/g, '<br />') }}/>
-                        </AccordionContent>
-                    </AccordionItem>
-                </Card>
-                
-                 <Card>
-                    <AccordionItem value="schools" className="border-b-0">
-                        <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2 text-lg"><BrainCircuit className="text-primary"/> Major Schools</CardTitle>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0">
-                            <div className="flex flex-wrap gap-2">
-                                {results.majorSchools.map((school, i) => <Badge key={i} variant="secondary">{school}</Badge>)}
-                            </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                </Card>
-
-                <Card>
-                     <AccordionItem value="concepts" className="border-b-0">
-                        <AccordionTrigger className="p-6">
-                           <CardTitle className="flex items-center gap-2 text-lg"><Sparkles className="text-primary"/> Key Concepts</CardTitle>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0 space-y-4">
-                            {results.keyConcepts.map((item, index) => (
-                                <div key={index} className="p-3 bg-muted/50 rounded-lg">
-                                    <h4 className="font-semibold">{item.concept}</h4>
-                                    <p className="text-sm text-muted-foreground">{item.explanation}</p>
-                                </div>
-                            ))}
-                        </AccordionContent>
-                    </AccordionItem>
-                </Card>
-                
-                <Card>
-                    <AccordionItem value="texts" className="border-b-0">
-                        <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2 text-lg"><Book className="text-primary"/> Important Texts</CardTitle>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0 space-y-3">
-                           {results.importantTexts.map((item, index) => (
-                                <div key={index} className="p-3 border rounded-lg">
-                                    <h4 className="font-semibold">{item.text}</h4>
-                                    <p className="text-sm text-muted-foreground">{item.description}</p>
-                                </div>
-                            ))}
-                        </AccordionContent>
-                    </AccordionItem>
-                </Card>
-
-                <Card>
-                    <AccordionItem value="links" className="border-b-0">
-                        <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2 text-lg"><LinkIcon className="text-primary"/> Cross-System Links</CardTitle>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0 space-y-2">
-                             {results.crossSystemLinks.map((item, index) => (
-                                <div key={index} className="text-sm text-muted-foreground">
-                                    <span className="font-semibold text-foreground">{item.system}:</span> {item.concept} &harr; {item.parallel}
-                                </div>
-                            ))}
-                        </AccordionContent>
-                    </AccordionItem>
-                </Card>
-
-                <Card>
-                    <AccordionItem value="variations" className="border-b-0">
-                        <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2 text-lg"><Map className="text-primary"/> Regional Variations & Practical Applications</CardTitle>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0 space-y-4">
-                             <div>
-                                <h4 className="font-semibold mb-2">Regional Variations</h4>
-                                <p className="text-sm text-muted-foreground">{results.regionalVariations}</p>
-                            </div>
-                             <div>
-                                <h4 className="font-semibold mb-2">Practical Applications</h4>
-                                <p className="text-sm text-muted-foreground">{results.practicalApplications}</p>
-                            </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                </Card>
-
-                <Card>
-                     <AccordionItem value="relevance" className="border-b-0">
-                        <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2 text-lg"><Lightbulb className="text-primary"/> Modern Relevance & Unresolved Questions</CardTitle>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0 space-y-4">
-                            <div>
-                                <h4 className="font-semibold mb-2">Modern Relevance</h4>
-                                <p className="text-sm text-muted-foreground">{results.modernRelevance}</p>
-                            </div>
-                             <div>
-                                <h4 className="font-semibold mb-2">Unresolved Questions</h4>
-                                 <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
-                                    {results.unresolvedQuestions.map((q, i) => <li key={i}>{q}</li>)}
-                                 </ul>
-                            </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                </Card>
-
-                <Card>
-                    <AccordionItem value="related" className="border-b-0">
-                        <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2 text-lg"><HelpCircle className="text-primary"/> Suggested Related Topics</CardTitle>
-                        </AccordionTrigger>
-                        <AccordionContent className="p-6 pt-0">
-                           <div className="space-y-2">
-                            {results.suggestedRelatedTopics.map((topic, i) => (
-                                <button key={i} onClick={() => handleRelatedTopicClick(topic)} className="w-full text-left p-2 rounded-md hover:bg-muted transition-colors flex justify-between items-center group">
-                                    <span className="text-sm">{topic}</span>
-                                    <ArrowRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                                </button>
-                            ))}
-                           </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                </Card>
-            </Accordion>
-
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
+  const [activeTab, setActiveTab] = useState("overview");
 
   return (
     <ModuleScreen
       themeId="research"
       header={
         <ModuleHeader
-          icon={"🔬"}
+          icon={<span>🔬</span>}
           title="IKS Research Engine"
-          subtitle="A deep academic research assistant for Indian Knowledge Systems."
-          level={depthLevel}
+          subtitle="Investigate topics across time and tradition."
+          level="Scholar"
         />
       }
-      content={content}
+      tabs={<ModuleTabs tabs={tabs} value={activeTab} onChange={setActiveTab} />}
+      content={<ResearchContent tab={activeTab} />}
     />
+  );
+}
+
+function ResearchContent({ tab }: { tab: string }) {
+  switch (tab) {
+    case "ask":
+      return <AskTab />;
+    case "sources":
+      return <SourcesTab />;
+    case "insights":
+      return <InsightsTab />;
+    default:
+      return <OverviewTab />;
+  }
+}
+
+function OverviewTab() {
+  const presetTopics = [
+    "Origins of Ayurveda",
+    "Darshanas and their core differences",
+    "History of Yoga practice",
+    "Evolution of Vedic ritual"
+  ];
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div className="space-y-2">
+        <label className="text-xs font-medium">What do you want to research?</label>
+        <Input placeholder="e.g. Samkhya and Yoga relationship" />
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-xs font-medium">Focus area</label>
+        <div className="flex flex-wrap gap-2">
+          {["Philosophy", "Medicine", "Astronomy", "Ritual", "Law", "Arts"].map((tag) => (
+            <button
+              key={tag}
+              className="rounded-full border px-3 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-xs font-medium">Depth</label>
+        <div className="flex gap-2">
+          {["Basic", "Intermediate", "Scholar"].map((lvl) => (
+            <button
+              key={lvl}
+              className="flex-1 rounded-full border px-3 py-1 text-xs hover:bg-accent hover:text-accent-foreground transition-colors data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
+              data-active={lvl === "Scholar"}
+            >
+              {lvl}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-xs font-medium">Try a preset topic</label>
+        <div className="grid grid-cols-2 gap-2">
+          {presetTopics.map((topic) => (
+            <Card key={topic} className="p-2 cursor-pointer hover:bg-muted/50">
+              <p className="text-[11px] leading-snug">{topic}</p>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <Button className="w-full mt-2 text-sm font-semibold">
+        Start Research
+      </Button>
+    </div>
+  );
+}
+
+function AskTab() {
+  return (
+    <div className="space-y-4 pb-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium">Analyze a file or speak:</span>
+        <div className="flex gap-2">
+          <UploadButton label="Text" />
+          <UploadButton label="PDF" />
+          <UploadButton label="Audio" />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-xs font-medium">Ask a research-level question</label>
+        <Textarea
+          rows={4}
+          className="resize-none text-sm"
+          placeholder="e.g. Compare Charaka Samhita and Sushruta Samhita in terms of surgery vs internal medicine..."
+        />
+      </div>
+
+      <Button className="w-full text-sm font-semibold">
+        🔎 Research this
+      </Button>
+
+      <div className="mt-3 space-y-2">
+        <p className="text-xs text-muted-foreground">Latest answer</p>
+        <Card className="p-3 space-y-2">
+          <h3 className="text-sm font-semibold">No research run yet</h3>
+          <p className="text-xs text-muted-foreground">
+            Once you run a query, your structured research summary will appear here with key findings, citations and suggested next questions.
+          </p>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function UploadButton({ label }: { label: string }) {
+  return (
+    <button className="flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] hover:bg-accent transition-colors">
+      <span>⬆</span>
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function SourcesTab() {
+  const sampleSources = [
+    { id: "SRC-CH-001", title: "Charaka Samhita – Sutra Sthana", type: "Scripture" },
+    { id: "SRC-SU-004", title: "Sushruta Samhita – Sharira Sthana", type: "Scripture" }
+  ];
+
+  return (
+    <div className="space-y-3 pb-4">
+      <div className="flex justify-between items-center">
+        <span className="text-xs font-medium">Sources used</span>
+        <div className="flex gap-2">
+          {["All", "Scripture", "Modern", "Other"].map((f) => (
+            <button key={f} className="rounded-full border px-2 py-1 text-[11px] hover:bg-accent transition-colors data-[active=true]:bg-primary data-[active=true]:text-primary-foreground" data-active={f === 'All'}>
+              {f}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        {sampleSources.map((src) => (
+          <Card key={src.id} className="p-3">
+            <p className="text-[11px] font-mono text-muted-foreground">{src.id}</p>
+            <h3 className="text-sm font-semibold">{src.title}</h3>
+            <p className="mt-1 inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] uppercase tracking-wide">
+              {src.type}
+            </p>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function InsightsTab() {
+  return (
+    <div className="space-y-3 pb-4">
+      <p className="text-xs text-muted-foreground">
+        Once you run a research query, your distilled insights will be collected here.
+      </p>
+
+      <Card className="p-3 space-y-2">
+        <h3 className="text-sm font-semibold">No insights yet</h3>
+        <p className="text-xs text-muted-foreground">
+          Insights will include: key distinctions, historical timelines, patterns across texts, and unanswered questions that invite deeper study.
+        </p>
+      </Card>
+    </div>
   );
 }
