@@ -10,8 +10,6 @@ import { Bot, User, Hourglass, Mic } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from 'next/link';
-import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface Message {
   role: 'user' | 'bot';
@@ -95,7 +93,7 @@ export default function HomePage() {
           <TabsTrigger value="guide">Universal Guide</TabsTrigger>
         </TabsList>
         <TabsContent value="explore">
-          <div className="space-y-6">
+          <div className="space-y-4">
             <Link href="/record">
               <Card className="bg-primary/10 border-primary/50 hover:bg-primary/20 transition-colors cursor-pointer">
                 <CardHeader>
@@ -112,21 +110,9 @@ export default function HomePage() {
 
             <div className="space-y-4">
                 {dailyFeatures.map(feature => {
-                    const image = PlaceHolderImages.find(img => img.id === feature.id);
                     return (
                       <Link href={feature.href} key={feature.id}>
                         <Card className="overflow-hidden hover:bg-muted/50 transition-colors cursor-pointer">
-                           {image && (
-                             <div className="relative h-32 w-full">
-                                <Image 
-                                    src={image.imageUrl} 
-                                    alt={feature.title} 
-                                    fill 
-                                    className="object-cover" 
-                                    data-ai-hint={image.imageHint}
-                                />
-                             </div>
-                           )}
                            <CardHeader>
                              <CardTitle className="font-headline text-lg">{feature.title}</CardTitle>
                            </CardHeader>
