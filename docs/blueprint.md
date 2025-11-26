@@ -1,80 +1,79 @@
-# BrahmaSetu - Application Blueprint
+# BrahmaSetu App Blueprint
 
-## 1. Introduction
+## 1. Core Concept: The "BrahmaSetu Engine"
 
-BrahmaSetu is a revolutionary application designed to bridge the gap between ancient Indian Knowledge Systems (IKS) and modern life through the power of Artificial Intelligence. Its core mission is to provide users with personalized, actionable insights and practices for holistic well-being, covering mental, emotional, and spiritual health.
+BrahmaSetu is a personalized platform for holistic well-being, bridging ancient Indian wisdom with modern scientific understanding. The core of the app is an "engine" built upon five distinct yet interconnected modules: **Knowledge, Shastra, Psychology, Ayurveda, and Science**.
 
-## 2. Core App Logic & Features
+The engine's purpose is to guide the user on a transformative journey by:
+1.  **Assessing:** Understanding the user's unique mental, emotional, and physical state through voice diagnostics, quizzes, and interactions.
+2.  **Synthesizing:** Integrating insights from all five modules to create a holistic profile of the user.
+3.  **Personalizing:** Delivering tailored content, rituals, and recommendations that evolve with the user.
 
-The application's intelligence is driven by a set of core features that work in synergy:
+---
 
--   **Voice Diagnostic:** Users can record their voice, which is then analyzed by an AI flow (`analyzeVoice`). This flow uses Speech-to-Text and multi-agent reasoning to assess the user's current state, including prana levels, dosha imbalance, and vritti (mental-emotional) patterns.
+## 2. The Five Core Modules
 
--   **Multi-Agent Insights:** An AI flow (`getMultiAgentInsights`) synthesizes information from the user's profile (dosha, sankalpa) and voice analysis. It consults specialized AI agents (Ayurveda, Yoga, Vedanta, Mantra) to provide a holistic, multi-faceted understanding of the user's state.
+These modules will form the main navigation and content pillars of the app.
 
--   **Personalized Ritual Generation:** Based on the diagnostic and insights, the `personalizedRitual` AI flow generates a unique, step-by-step ritual. This ritual is tailored to address the user's specific imbalances and support their sankalpa (intention).
+### 2.1. Knowledge Module
+- **Core Purpose:** To provide foundational, accessible wisdom from various schools of Indian thought. This is the user's starting point for intellectual exploration.
+- **Key Features:**
+    - **"Wisdom of the Day":** A daily, digestible quote or concept from a key text.
+    - **Interactive Articles:** In-depth explorations of topics like Dharma, Karma, and the nature of consciousness, with embedded definitions and related concepts.
+    - **Concept Library:** A searchable glossary of key Sanskrit terms and philosophical concepts.
+- **AI Integration:**
+    - An AI-powered "Guru" persona that can answer user questions about any concept, providing explanations in simple terms and offering analogies.
+    - Summarization of complex texts into key takeaways.
 
--   **User Profile & Progress Tracking:** The app will track the user's journey, including their dosha/guna profiles over time, ritual consistency (streaks), and reflections. This data is used to refine future recommendations and visualize the user's progress.
+### 2.2. Shastra Module
+- **Core Purpose:** To offer practical applications of sacred texts (Shastras) through structured learning and chanting. This module focuses on the energetic and vibrational aspects of wisdom.
+- **Key Features:**
+    - **Shloka Library:** A collection of important shlokas and mantras from texts like the Bhagavad Gita and Upanishads.
+    - **Guided Chanting:** Audio-led sessions with phonetic guides and translations to help users learn pronunciation and meaning.
+    - **"Shastra Deep Dive":** Thematic studies that connect various shlokas to solve a particular life problem (e.g., managing anger, finding purpose).
+- **AI Integration:**
+    - AI-driven feedback on the user's chanted audio for pronunciation and rhythm.
+    - An AI "Mantra Expert" that can recommend specific mantras based on the user's stated goals or diagnosed emotional state.
 
--   **IKS Knowledge Graph:** The "Library" section serves as the interface to a semantic search engine for our curated IKS knowledge base.
+### 2.3. Psychology Module
+- **Core Purpose:** To bridge Yogic and Vedantic psychology with modern psychological frameworks, helping users understand their mind (Vritti) and emotional patterns.
+- **Key Features:**
+    - **Mind-Pattern Journal:** A guided journal where users can log their thoughts, with AI analysis to identify recurring vritti patterns (e.g., anxiety, overthinking).
+    - **Emotional State Tracker:** Regular check-ins to log emotional states, building a long-term map of the user's psychological well-being.
+    - **Guided Meditations:** Practices designed to address specific psychological challenges, such as emotional fatigue or lack of focus.
+- **AI Integration:**
+    - **Voice Analysis:** The existing voice diagnostic will be a core feature, analyzing tone and speech to infer the user's dominant Guna and emotional state.
+    - The AI will act as a "Yogic Counselor," suggesting vritti replacements and mindfulness techniques based on journal entries and voice analysis.
 
-## 3. Main Modules Detailed
+### 2_4. Ayurveda Module
+- **Core Purpose:** To provide personalized lifestyle, diet, and daily routine (Dinacharya) recommendations based on the principles of Ayurveda.
+- **Key Features:**
+    - **Dosha Profile:** The initial onboarding quiz will determine the user's Prakriti (natural constitution), and ongoing diagnostics will track their Vikriti (current imbalance).
+    - **Personalized Rituals:** The AI will generate daily and seasonal rituals, including recommendations for diet, exercise, and self-care (e.g., Abhyanga).
+    - **Recipe & Herb Library:** A collection of Ayurvedic recipes and information on herbs tailored to the user's dosha.
+- **AI Integration:**
+    - The **Personalized Ritual Generation** flow will be central here, using the user's dosha, sankalpa, and stress levels as input.
+    - An "Ayurvedic Practitioner" AI that can suggest simple home remedies and lifestyle adjustments for common imbalances.
 
-The app's content and features are organized into five main modules, accessible primarily through the Library.
+### 2.5. Science Module
+- **Core Purpose:** To connect the practices and concepts from the other modules to modern scientific research and data. This builds credibility and provides a rational-material understanding.
+- **Key Features:**
+    - **Research Hub:** A curated library of scientific papers, articles, and studies on topics like meditation, breathwork, and the gut-brain axis.
+    - **"Science Behind the Practice":** Short, simple explanations accompanying rituals and meditations, detailing their physiological and neurological benefits.
+    - **Bio-feedback Integration (Future Scope):** Connect with health wearables (like Oura, Fitbit) to correlate practices with measurable changes in sleep, heart rate variability (HRV), and other biometrics.
+- **AI Integration:**
+    - An AI "Research Assistant" that can find scientific evidence related to a specific practice or concept from the other modules. For example, a user could ask, "Show me the science behind Nadi Shodhana."
 
-### 3.1. Knowledge Module
+---
 
--   **Purpose:** To provide foundational, accessible wisdom from various Indian philosophical traditions.
--   **Features:**
-    -   **Core Concepts:** A searchable library of articles, summaries, and short audio explanations on fundamental concepts like *Dharma*, *Karma*, *Atman*, *Brahman*, *Samsara*, and *Moksha*.
-    -   **Philosophical Schools (Darshanas):** Interactive introductions to the six orthodox (Astika) schools: Nyaya (Logic), Vaisheshika (Atomism), Samkhya (Dualism), Yoga (Discipline), Mīmāṃsā (Exegesis), and Vedanta (Self-Inquiry).
-    -   **"Today's Vedanta Wisdom":** A daily insight card on the Home screen, linking to a deeper explanation within this module.
--   **AI & Logic Integration:**
-    -   The Voice Diagnostic's "Vedantic Insight" is generated by an AI agent trained on the content within this module.
-    -   Content is tagged by concepts, allowing the IKS search to pull relevant philosophical context for user queries (e.g., a search for "purpose" links to articles on Dharma).
+## 3. The User Journey & Logic
 
-### 3.2. Shastra Module
-
--   **Purpose:** To offer wisdom from sacred texts and scriptures in a practical, digestible format.
--   **Features:**
-    -   **Bhagavad Gita Interactive:** A chapter-by-chapter summary with key verses (shlokas) and their relevance to modern life. Users can search for themes like "duty," "detachment," or "conflict."
-    -   **Upanishad Essentials:** Key stories and teachings from principal Upanishads (e.g., Katha, Isha, Kena) focusing on the nature of reality and self.
-    -   **Daily Shloka:** A curated verse from a relevant text is presented on the Home screen, often related to the user's recent state or sankalpa.
--   **AI & Logic Integration:**
-    -   The Mantra agent, part of the Multi-Agent Insight system, draws from the shlokas and concepts cataloged in this module to suggest relevant mantras for the user's state.
-    -   Personalized rituals may include a recommendation to read or reflect upon a specific shloka from this module.
-
-### 3.3. Psychology (Yogic Psychology) Module
-
--   **Purpose:** To explore the landscape of the mind from a Yogic and Vedantic perspective.
--   **Features:**
-    -   **The Gunas:** Detailed explanations of *Sattva*, *Rajas*, and *Tamas*, with examples of how they manifest in thoughts, emotions, and actions.
-    -   **The Vrittis:** An encyclopedia of mental fluctuations (e.g., *pramana* - right knowledge, *viparyaya* - misperception), explaining how to identify and manage them.
-    -   **Antahkarana (The Inner Instrument):** Breakdowns of the four functions of the mind: *Manas* (sensory mind), *Buddhi* (intellect), *Ahamkara* (ego), and *Chitta* (consciousness/memory).
--   **AI & Logic Integration:**
-    -   This module's content forms the knowledge base for the "Yogic Mind Analysis" portion of the Voice Diagnostic. The AI is trained to map voice patterns and language to specific vrittis and guna dominance.
-    -   The user's Guna Profile chart is a direct visualization of the principles described here. Insights will suggest practices to cultivate Sattva.
-
-### 3.4. Ayurveda Module
-
--   **Purpose:** To provide personalized, practical guidance for physical and mental balance based on Ayurvedic principles.
--   **Features:**
-    -   **Dosha Deep Dive:** Comprehensive guides on Vata, Pitta, and Kapha—their qualities, signs of balance/imbalance, and pacifying measures.
-    -   **Dinacharya (Daily Routine):** Guidelines for ideal daily routines tailored to each dosha, including waking times, meal times, and evening wind-downs.
-    -   **Rituals & Recipes:** A library of Ayurvedic practices (like *Abhyanga* - self-massage) and simple recipes (like herbal teas or kitchari) to support balance.
-    -   **"One Ayurveda Tip":** A daily actionable tip on the Home screen.
--   **AI & Logic Integration:**
-    -   The Dosha Quiz during onboarding establishes the user's baseline *Prakriti* (constitution).
-    -   The Voice Diagnostic determines the current state of imbalance (*Vikriti*).
-    -   The Ayurveda agent uses both Prakriti and Vikriti to provide hyper-personalized insights and is the primary driver for lifestyle suggestions in the generated rituals.
-
-### 3.5. Science Module
-
--   **Purpose:** To bridge the concepts of IKS with modern scientific understanding, providing validation and a contemporary perspective.
--   **Features:**
-    -   **Mind-Body Connection:** Articles and research summaries on topics like neuroplasticity (related to changing vrittis), the vagus nerve (related to pranayama), and the effects of meditation on the brain.
-    -   **Science of Sound:** Explanations of Cymatics and the vibrational effects of mantra chanting on a cellular level.
-    -   **Biophysics of Prana:** Exploring the connections between the yogic concept of *prana* (life force) and modern concepts like bio-electricity and the autonomic nervous system.
--   **AI & Logic Integration:**
-    -   This module is primarily for user education and does not directly feed the AI agents.
-    -   The IKS Knowledge Graph Search will use this content to answer user questions that seek a modern scientific explanation for a traditional practice (e.g., "How does Nadi Shodhana work?"). This builds trust and makes the practices more accessible to a modern audience.
+1.  **Onboarding:** The user completes the onboarding process: Language -> Dosha Quiz -> Sankalpa -> Guidance Style. This creates the initial user profile.
+2.  **Home Page (Dashboard):** The home page is the output of the "BrahmaSetu Engine." It will display:
+    - **Today's Personalized Ritual:** Generated by the AI based on the user's profile and recent diagnostics.
+    - **Quick Diagnostic:** The "Record Your Inner Voice" feature, prominently displayed to encourage frequent check-ins.
+    - **Module Insights:** Cards presenting snippets of content from each of the five modules, personalized based on user activity and profile (e.g., a relevant Shloka, a scientific fact about sleep, a psychological insight).
+3.  **Interaction & Evolution:**
+    - As the user interacts with the app (completes rituals, reads articles, logs journal entries), their profile is continuously updated.
+    - The **Multi-Agent Insights** flow will run periodically in the background, synthesizing data from all five module "agents" to generate a "Consensus Insight" that can be displayed on the home page, providing a holistic view of the user's progress.
+    - Recommendations become more refined and targeted over time, creating a deeply personal and adaptive experience.
