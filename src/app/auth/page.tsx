@@ -13,7 +13,7 @@ export default function AuthPage() {
 
   const handleContinue = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    router.push('/onboarding');
+    router.push('/home');
   };
 
   return (
@@ -48,7 +48,7 @@ export default function AuthPage() {
         </div>
 
         <div className="text-center">
-          <Link href="/onboarding" className="text-sm text-muted-foreground hover:text-foreground underline">
+          <Link href="/home" className="text-sm text-muted-foreground hover:text-foreground underline">
             Continue as Guest
           </Link>
         </div>
