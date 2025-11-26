@@ -68,8 +68,8 @@ export default function HomePage() {
         </TabsList>
         <TabsContent value="explore">
           <div className="space-y-4">
-            <Card>
-              <CardContent className="space-y-3 max-h-[calc(100vh-28rem)] overflow-y-auto p-4">
+            <Card className="h-[calc(100vh-18rem)]">
+              <CardContent className="space-y-3 h-full overflow-y-auto p-4">
                 {homeLibrary.map((item) => (
                   <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
                       <CardHeader>
