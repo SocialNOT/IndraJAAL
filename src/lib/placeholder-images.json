@@ -3,13 +3,13 @@
     {
       "id": "vedanta-wisdom",
       "description": "Abstract representation of Vedanta wisdom.",
-      "imageUrl": "https://images.unsplash.com/photo-1759416643372-a666d1c639a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMHBoaWxvc29waHl8ZW58MHx8fHwxNzY0MTQ1MTUyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1758685845872-4edbf0e76014?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMHBoaWxvc29waHl8ZW58MHx8fHwxNzY0MTQ1MTUyfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "abstract philosophy"
     },
     {
       "id": "daily-shloka",
       "description": "Artistic representation of a Sanskrit Shloka.",
-      "imageUrl": "https://images.unsplash.com/photo-1562164914-f71b2835e86b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzYW5za3JpdCUyMG1hbnVzY3JpcHR8ZW58MHx8fHwxNzY0MTQ1MTUzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1725007995230-7b02bec01141?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzYW5za3JpdCUyMG1hbnVzY3JpcHR8ZW58MHx8fHwxNzY0MTQ1MTUzfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "sanskrit manuscript"
     },
     {
@@ -21,7 +21,7 @@
     {
       "id": "profile-avatar",
       "description": "Default user profile avatar.",
-      "imageUrl": "https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwcm9maWxlJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzY0MTMzMjUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwcm9maWxlJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzY0MTMzMjUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "profile portrait"
     }
   ]

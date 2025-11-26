@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -7,23 +6,36 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Logo } from '@/components/Logo';
 import { getUniversalGuideResponseAction } from '@/app/actions';
-import { Bot, User, Hourglass, Mic, BookOpen, Sun, BrainCircuit, Shield, Microscope } from 'lucide-react';
+import { Bot, User, Hourglass, Mic } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from 'next/link';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface Message {
   role: 'user' | 'bot';
   content: string;
 }
 
-const modules = [
-    { name: 'Knowledge', href: '/library', icon: BookOpen },
-    { name: 'Shastra', href: '/shastra', icon: Sun },
-    { name: 'Psychology', href: '/psychology', icon: BrainCircuit },
-    { name: 'Ayurveda', href: '/ayurveda', icon: Shield },
-    { name: 'Science', href: '/science', icon: Microscope },
+const dailyFeatures = [
+    { 
+        id: 'vedanta-wisdom',
+        title: 'Wisdom of the Day',
+        description: '"The Self is not known through the study of scriptures, nor through subtlety of the intellect, nor through much learning."',
+    },
+    { 
+        id: 'daily-shloka',
+        title: 'Daily Shloka',
+        description: 'ॐ पूर्णमदः पूर्णमिदं पूर्णात्पूर्णमुदच्यते ।',
+    },
+    { 
+        id: 'ayurveda-tip',
+        title: 'Ayurveda Tip',
+        description: 'Start your day with a glass of warm water to kindle your agni (digestive fire).',
+    },
 ]
+
 
 export default function HomePage() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -83,21 +95,32 @@ export default function HomePage() {
               </Card>
             </Link>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-lg">Core Modules</CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 gap-4">
-                    {modules.map(module => (
-                        <Link href={module.href} key={module.name}>
-                            <div className="flex flex-col items-center gap-2 p-4 rounded-lg hover:bg-muted cursor-pointer transition-colors">
-                                <module.icon className="w-8 h-8 text-primary" />
-                                <span className="text-sm font-medium text-center">{module.name}</span>
-                            </div>
-                        </Link>
-                    ))}
-                </CardContent>
-            </Card>
+            <div className="space-y-4">
+                {dailyFeatures.map(feature => {
+                    const image = PlaceHolderImages.find(img => img.id === feature.id);
+                    return (
+                        <Card key={feature.id} className="overflow-hidden hover:bg-muted/50 transition-colors cursor-pointer">
+                           {image && (
+                             <div className="relative h-32 w-full">
+                                <Image 
+                                    src={image.imageUrl} 
+                                    alt={feature.title} 
+                                    fill 
+                                    className="object-cover" 
+                                    data-ai-hint={image.imageHint}
+                                />
+                             </div>
+                           )}
+                           <CardHeader>
+                             <CardTitle className="font-headline text-lg">{feature.title}</CardTitle>
+                           </CardHeader>
+                           <CardContent>
+                             <p className="text-sm text-muted-foreground">{feature.description}</p>
+                           </CardContent>
+                        </Card>
+                    )
+                })}
+            </div>
           </div>
         </TabsContent>
         <TabsContent value="guide">
@@ -162,5 +185,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
