@@ -2,17 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, Sun, BrainCircuit, Shield, Microscope, User } from 'lucide-react';
+import { BookOpen, Sun, BrainCircuit, Shield, Microscope, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { href: '/home', label: 'Home', icon: Home },
   { href: '/library', label: 'Knowledge', icon: BookOpen },
-  // { href: '/shastra', label: 'Shastra', icon: Sun },
-  // { href: '/psychology', label: 'Psychology', icon: BrainCircuit },
-  // { href: '/ayurveda', label: 'Ayurveda', icon: Shield },
-  // { href: '/science', label: 'Science', icon: Microscope },
-  { href: '/profile', label: 'Profile', icon: User },
+  { href: '/shastra', label: 'Shastra', icon: Sun },
+  { href: '/psychology', label: 'Psychology', icon: BrainCircuit },
+  { href: '/ayurveda', label: 'Ayurveda', icon: Shield },
+  { href: '/science', label: 'Science', icon: Microscope },
+  { href: '/more', label: 'More', icon: MoreHorizontal },
 ];
 
 export default function BottomNav() {
@@ -22,7 +21,7 @@ export default function BottomNav() {
     <footer className="fixed bottom-0 left-0 right-0 h-16 bg-card border-t border-border z-50">
       <nav className="flex justify-around items-center h-full max-w-lg mx-auto">
         {navItems.map((item) => {
-          const isActive = pathname === item.href || (item.href === '/home' && pathname === '/');
+          const isActive = pathname.startsWith(item.href);
           return (
             <Link key={item.label} href={item.href} className="flex-1">
               <div
