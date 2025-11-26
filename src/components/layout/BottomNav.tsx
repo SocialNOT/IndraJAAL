@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/research', label: 'Research', icon: FlaskConical },
-  { href: '/library', label: 'Knowledge', icon: BookOpen },
+  { href: '/knowledge', label: 'Knowledge', icon: BookOpen },
   { href: '/shastra', label: 'Shastra', icon: Sun },
   { href: '/psychology', label: 'Psychology', icon: BrainCircuit },
   { href: '/ayurveda', label: 'Ayurveda', icon: Shield },
