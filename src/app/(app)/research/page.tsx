@@ -8,6 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,7 +25,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { IksResearchOutput } from '@/ai/flows/iks-research-assistant';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Hourglass, FileText, Book, LinkIcon, Map, Lightbulb, HelpCircle, ArrowRight, Bot, Sparkles, BrainCircuit, FlaskConical } from 'lucide-react';
+import { Hourglass, FileText, Book, Link as LinkIcon, Map, Lightbulb, HelpCircle, ArrowRight, Bot, Sparkles, BrainCircuit, FlaskConical } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 type DepthLevel = 'Basic' | 'Intermediate' | 'Advanced' | 'Scholar';
