@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Logo } from '@/components/Logo';
 import { getUniversalGuideResponseAction } from '@/app/actions';
-import { Bot, User, Hourglass, Mic } from 'lucide-react';
+import { Bot, User, Hourglass, Mic, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from 'next/link';
@@ -21,31 +21,36 @@ const dailyFeatures = [
         id: 'knowledge-quote',
         title: 'Knowledge',
         description: 'The Self is not known through the study of scriptures, but by the Self which prays to it.',
-        href: '/library'
+        href: '/library',
+        layout: 'col-span-1'
     },
     { 
         id: 'shastra-quote',
         title: 'Shastra',
         description: 'A mantra is a tool to train the mind and connect with the subtle energies of the universe.',
-        href: '/shastra'
+        href: '/shastra',
+        layout: 'col-span-1'
     },
     { 
         id: 'psychology-quote',
         title: 'Psychology',
         description: 'Yoga is the stilling of the changing states (vrittis) of the mind.',
-        href: '/psychology'
+        href: '/psychology',
+        layout: 'col-span-2'
     },
     { 
         id: 'ayurveda-quote',
         title: 'Ayurveda',
         description: 'When diet is wrong, medicine is of no use. When diet is correct, medicine is of no need.',
-        href: '/ayurveda'
+        href: '/ayurveda',
+        layout: 'col-span-1'
     },
     { 
         id: 'science-quote',
         title: 'Science',
         description: 'Meditation can physically change the brain\'s structure, a phenomenon known as neuroplasticity.',
-        href: '/science'
+        href: '/science',
+        layout: 'col-span-1'
     }
 ];
 
@@ -79,6 +84,28 @@ export default function HomePage() {
     }
   };
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: 'spring',
+        stiffness: 100,
+      },
+    },
+  };
+
   return (
     <div className="container mx-auto max-w-lg p-4 space-y-6">
       <header className="py-4 text-center">
@@ -108,22 +135,32 @@ export default function HomePage() {
               </Card>
             </Link>
 
-            <div className="space-y-4">
-                {dailyFeatures.map(feature => {
-                    return (
-                      <Link href={feature.href} key={feature.id}>
-                        <Card className="overflow-hidden hover:bg-muted/50 transition-colors cursor-pointer">
-                           <CardHeader>
-                             <CardTitle className="font-headline text-lg">{feature.title}</CardTitle>
-                           </CardHeader>
-                           <CardContent>
-                             <p className="text-sm text-muted-foreground italic">"{feature.description}"</p>
-                           </CardContent>
-                        </Card>
+            <motion.div
+              className="grid grid-cols-2 gap-4"
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+            >
+              {dailyFeatures.map(feature => (
+                <motion.div key={feature.id} variants={itemVariants} className={feature.layout}>
+                  <Card className="flex flex-col h-full overflow-hidden hover:bg-muted/50 transition-colors cursor-default">
+                    <CardHeader>
+                      <CardTitle className="font-headline text-lg">{feature.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex-grow">
+                      <p className="text-sm text-muted-foreground italic">"{feature.description}"</p>
+                    </CardContent>
+                    <CardFooter>
+                      <Link href={feature.href} className="w-full">
+                        <Button className="w-full">
+                          Engage <ArrowRight className="ml-2" />
+                        </Button>
                       </Link>
-                    )
-                })}
-            </div>
+                    </CardFooter>
+                  </Card>
+                </motion.div>
+              ))}
+            </motion.div>
           </div>
         </TabsContent>
         <TabsContent value="guide">
