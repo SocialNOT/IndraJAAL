@@ -2,6 +2,11 @@
 
 import { analyzeVoice, type VoiceDiagnosticOutput } from '@/ai/flows/voice-diagnostic-analysis';
 import { getUniversalGuideResponse, type UniversalGuideInput, type UniversalGuideOutput } from '@/ai/flows/universal-guide';
+import { getAyurvedaGuideResponse, type AyurvedaGuideInput, type AyurvedaGuideOutput } from '@/ai/flows/ayurveda-guide';
+import { getJnanaGuideResponse, type JnanaGuideInput, type JnanaGuideOutput } from '@/ai/flows/jnana-guide';
+import { getMantraGuideResponse, type MantraGuideInput, type MantraGuideOutput } from '@/ai/flows/mantra-guide';
+import { getVijnanaGuideResponse, type VijnanaGuideInput, type VijnanaGuideOutput } from '@/ai/flows/vijnana-guide';
+import { getVrittiGuideResponse, type VrittiGuideInput, type VrittiGuideOutput } from '@/ai/flows/vritti-guide';
 
 
 // A tiny, silent WAV file encoded as a data URI.
@@ -24,6 +29,56 @@ export async function getUniversalGuideResponseAction(input: UniversalGuideInput
         return result;
     } catch (error) {
         console.error("Error in universal guide flow:", error);
+        throw new Error('Failed to get response from the guide. Please try again.');
+    }
+}
+
+export async function getAyurvedaGuideResponseAction(input: AyurvedaGuideInput): Promise<AyurvedaGuideOutput> {
+    try {
+        const result = await getAyurvedaGuideResponse(input);
+        return result;
+    } catch (error) {
+        console.error("Error in ayurveda guide flow:", error);
+        throw new Error('Failed to get response from the guide. Please try again.');
+    }
+}
+
+export async function getJnanaGuideResponseAction(input: JnanaGuideInput): Promise<JnanaGuideOutput> {
+    try {
+        const result = await getJnanaGuideResponse(input);
+        return result;
+    } catch (error) {
+        console.error("Error in jnana guide flow:", error);
+        throw new Error('Failed to get response from the guide. Please try again.');
+    }
+}
+
+export async function getMantraGuideResponseAction(input: MantraGuideInput): Promise<MantraGuideOutput> {
+    try {
+        const result = await getMantraGuideResponse(input);
+        return result;
+    } catch (error) {
+        console.error("Error in mantra guide flow:", error);
+        throw new Error('Failed to get response from the guide. Please try again.');
+    }
+}
+
+export async function getVijnanaGuideResponseAction(input: VijnanaGuideInput): Promise<VijnanaGuideOutput> {
+    try {
+        const result = await getVijnanaGuideResponse(input);
+        return result;
+    } catch (error) {
+        console.error("Error in vijnana guide flow:", error);
+        throw new Error('Failed to get response from the guide. Please try again.');
+    }
+}
+
+export async function getVrittiGuideResponseAction(input: VrittiGuideInput): Promise<VrittiGuideOutput> {
+    try {
+        const result = await getVrittiGuideResponse(input);
+        return result;
+    } catch (error) {
+        console.error("Error in vritti guide flow:", error);
         throw new Error('Failed to get response from the guide. Please try again.');
     }
 }

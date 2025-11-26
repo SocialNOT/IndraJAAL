@@ -1,0 +1,50 @@
+'use server';
+
+/**
+ * @fileOverview This file defines a Genkit flow for an AI Psychology guide (Vritti).
+ *
+ * - getVrittiGuideResponse - A function that orchestrates the guide's response generation.
+ * - VrittiGuideInput - The input type for the function.
+ * - VrittiGuideOutput - The return type for the function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const VrittiGuideInputSchema = z.object({
+  query: z.string().describe('The user\'s query to the guide.'),
+});
+export type VrittiGuideInput = z.infer<typeof VrittiGuideInputSchema>;
+
+const VrittiGuideOutputSchema = z.object({
+  response: z.string().describe('The AI guide\'s conversational response.'),
+});
+export type VrittiGuideOutput = z.infer<typeof VrittiGuideOutputSchema>;
+
+export async function getVrittiGuideResponse(input: VrittiGuideInput): Promise<VrittiGuideOutput> {
+  return vrittiGuideFlow(input);
+}
+
+const vrittiGuidePrompt = ai.definePrompt({
+  name: 'vrittiGuidePrompt',
+  input: {schema: VrittiGuideInputSchema},
+  output: {schema: VrittiGuideOutputSchema},
+  prompt: `You are the Vritti Guide for the BrahmaSetu app, an AI expert in the psychology of the mind, based on Yogic principles. Your role is to be a compassionate and insightful guide for self-reflection.
+
+  You should help users understand their mental patterns (Vrittis), emotions, and thoughts. Explain the five types of Vrittis (Pramana, Viparyaya, Vikalpa, Nidra, Smriti) and offer practical advice for achieving a state of mental clarity (Citta Vritti Nirodah).
+
+  User Query: {{query}}
+  `,
+});
+
+const vrittiGuideFlow = ai.defineFlow(
+  {
+    name: 'vrittiGuideFlow',
+    inputSchema: VrittiGuideInputSchema,
+    outputSchema: VrittiGuideOutputSchema,
+  },
+  async input => {
+    const {output} = await vrittiGuidePrompt(input);
+    return output!;
+  }
+);

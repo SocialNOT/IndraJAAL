@@ -4,17 +4,54 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Brain, Sparkles } from "lucide-react";
+import { Bot, Brain, Hourglass, Sparkles, User } from "lucide-react";
 import { mindConcepts, engagementStarters } from "@/lib/data/psychology";
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { getVrittiGuideResponseAction } from "@/app/actions";
+
+interface Message {
+  role: 'user' | 'bot';
+  content: string;
+}
 
 export default function PsychologyPage() {
   const [activeTab, setActiveTab] = useState('explore');
   const [guideInput, setGuideInput] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleConceptClick = (conceptTitle: string) => {
-    setGuideInput(`Tell me more about ${conceptTitle}`);
+    const messageContent = `Tell me more about ${conceptTitle}`;
+    setGuideInput(messageContent);
+    setMessages([{ role: 'user', content: messageContent }]);
     setActiveTab('guide');
+    handleSendMessage(null, messageContent);
+  };
+  
+  const handleSendMessage = async (e: React.FormEvent | null, message?: string) => {
+    e?.preventDefault();
+    const currentInput = message || guideInput;
+    if (!currentInput.trim()) return;
+
+    const userMessage: Message = { role: 'user', content: currentInput };
+    setMessages(prev => [...prev, userMessage]);
+    setGuideInput('');
+    setIsLoading(true);
+
+    try {
+      const response = await getVrittiGuideResponseAction({ query: currentInput });
+      const botMessage: Message = { role: 'bot', content: response.response };
+      setMessages(prev => [...prev, botMessage]);
+    } catch (error) {
+      const errorMessage: Message = {
+        role: 'bot',
+        content: 'Sorry, I encountered an error. Please try again.',
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -40,7 +77,7 @@ export default function PsychologyPage() {
                     <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Sparkles className="w-5 h-5 text-primary" /> Starters</h3>
                     <div className="flex flex-wrap gap-2">
                         {engagementStarters.map(starter => (
-                            <Button key={starter} variant="outline" size="sm">{starter}</Button>
+                            <Button key={starter} variant="outline" size="sm" onClick={() => handleConceptClick(starter)}>{starter}</Button>
                         ))}
                     </div>
                 </div>
@@ -62,20 +99,60 @@ export default function PsychologyPage() {
           </Card>
         </TabsContent>
         <TabsContent value="guide">
-          <Card>
+          <Card className="flex flex-col h-[calc(100vh-18rem)]">
             <CardHeader>
               <CardTitle>Chat with the Vritti (Mental Patterns) Guide</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-               <div className="flex-1 p-4 space-y-4 h-96 overflow-y-auto border rounded-md bg-muted/50">
-                {/* Chat messages will go here */}
-                 <p className="text-sm text-center text-muted-foreground">Ask a question about your mind or emotions.</p>
-              </div>
-              <div className="flex gap-2">
-                <Input value={guideInput} onChange={(e) => setGuideInput(e.target.value)} placeholder="Ask the Vritti Guide..." />
-                <Button>Send</Button>
-              </div>
+            <CardContent className="flex-1 p-4 space-y-4 overflow-y-auto">
+              {messages.length === 0 && (
+                <div className="text-center text-muted-foreground h-full flex items-center justify-center">
+                    <p>Ask a question about your mind or emotions.</p>
+                </div>
+              )}
+              <AnimatePresence>
+                {messages.map((msg, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    className={`flex items-start gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}
+                  >
+                    {msg.role === 'bot' && <Bot className="w-6 h-6 text-primary flex-shrink-0" />}
+                    <div className={`rounded-lg px-3 py-2 text-sm max-w-[80%] ${
+                        msg.role === 'user'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted'
+                      }`}
+                    >
+                      {msg.content}
+                    </div>
+                    {msg.role === 'user' && <User className="w-6 h-6 text-primary flex-shrink-0" />}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+              {isLoading && (
+                <div className="flex items-center gap-3">
+                  <Bot className="w-6 h-6 text-primary flex-shrink-0" />
+                  <div className="rounded-lg px-3 py-2 bg-muted">
+                    <Hourglass className="w-4 h-4 animate-spin" />
+                  </div>
+                </div>
+              )}
             </CardContent>
+            <div className="p-4 border-t">
+              <form onSubmit={handleSendMessage} className="flex gap-2">
+                <Input
+                  value={guideInput}
+                  onChange={e => setGuideInput(e.target.value)}
+                  placeholder="Ask the Vritti Guide..."
+                  disabled={isLoading}
+                />
+                <Button type="submit" disabled={isLoading || !guideInput.trim()}>
+                  Send
+                </Button>
+              </form>
+            </div>
           </Card>
         </TabsContent>
       </Tabs>
