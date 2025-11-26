@@ -6,12 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Logo } from '@/components/Logo';
 import { getUniversalGuideResponseAction } from '@/app/actions';
-import { Bot, User, Hourglass, Mic, BookOpen } from 'lucide-react';
+import { Bot, User, Hourglass } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { homeLibrary } from '@/lib/data/home-library';
+import { homeLibrary, libraryCategories } from '@/lib/data/home-library';
 
 interface Message {
   role: 'user' | 'bot';
@@ -22,6 +21,7 @@ export default function HomePage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [activeLibraryTab, setActiveLibraryTab] = useState(libraryCategories[0]);
   const router = useRouter();
 
   const handleSendMessage = async (e: React.FormEvent) => {
@@ -53,6 +53,8 @@ export default function HomePage() {
     router.push('/library');
   };
 
+  const filteredLibrary = homeLibrary.filter(item => item.category === activeLibraryTab);
+
   return (
     <div className="container mx-auto max-w-lg p-4 space-y-6">
       <header className="py-4 text-center">
@@ -67,20 +69,27 @@ export default function HomePage() {
           <TabsTrigger value="guide">Universal Guide</TabsTrigger>
         </TabsList>
         <TabsContent value="explore">
-          <div className="space-y-4">
-            <Card className="h-[calc(100vh-18rem)]">
-              <CardContent className="space-y-3 h-full overflow-y-auto p-4">
-                {homeLibrary.map((item) => (
-                  <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
-                      <CardHeader>
-                          <CardTitle className="text-base font-headline">{item.title}</CardTitle>
-                          <CardDescription className="text-xs">{item.description}</CardDescription>
-                      </CardHeader>
-                  </Card>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
+          <Card className="h-[calc(100vh-18rem)]">
+              <Tabs value={activeLibraryTab} onValueChange={setActiveLibraryTab} className="w-full">
+                <div className="p-2 overflow-x-auto">
+                    <TabsList className="w-max">
+                    {libraryCategories.map(category => (
+                        <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
+                    ))}
+                    </TabsList>
+                </div>
+                <CardContent className="space-y-3 h-[calc(100vh-23.5rem)] overflow-y-auto p-4">
+                    {filteredLibrary.map((item) => (
+                    <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
+                        <CardHeader>
+                            <CardTitle className="text-base font-headline">{item.title}</CardTitle>
+                            <CardDescription className="text-xs">{item.description}</CardDescription>
+                        </CardHeader>
+                    </Card>
+                    ))}
+                </CardContent>
+              </Tabs>
+          </Card>
         </TabsContent>
         <TabsContent value="guide">
           <Card className="flex flex-col h-[calc(100vh-18rem)]">
