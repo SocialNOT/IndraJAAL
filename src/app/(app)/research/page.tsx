@@ -1,6 +1,8 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
+import { ModuleScreen } from "@/components/layout/ModuleScreen";
+import { ModuleHeader } from "@/components/layout/ModuleHeader";
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -8,7 +10,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,7 +26,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { IksResearchOutput } from '@/ai/flows/iks-research-assistant';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Hourglass, FileText, Book, Link as LinkIcon, Map, Lightbulb, HelpCircle, ArrowRight, Bot, Sparkles, BrainCircuit, FlaskConical } from 'lucide-react';
+import { Hourglass, FileText, Book, Link as LinkIcon, Map, Lightbulb, HelpCircle, ArrowRight, Bot, Sparkles, BrainCircuit } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 type DepthLevel = 'Basic' | 'Intermediate' | 'Advanced' | 'Scholar';
@@ -80,16 +81,10 @@ export default function ResearchPage() {
     }, 100)
   }
 
-  return (
-    <div className="p-4 space-y-6">
+  const content = (
+    <div className="space-y-6">
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><FlaskConical className="text-primary"/> IKS Research Engine</CardTitle>
-          <CardDescription>
-            A deep academic research assistant for Indian Knowledge Systems.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+        <CardContent className="p-4">
           <form id="research-form" onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="primary-topic">Primary Topic</Label>
@@ -172,7 +167,7 @@ export default function ResearchPage() {
                 <Card>
                     <AccordionItem value="origin" className="border-b-0">
                         <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2"><FileText className="text-primary"/> Origin & History</CardTitle>
+                            <CardTitle className="flex items-center gap-2 text-lg"><FileText className="text-primary"/> Origin & History</CardTitle>
                         </AccordionTrigger>
                         <AccordionContent className="p-6 pt-0">
                             <div className="prose prose-sm dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: results.originAndHistory.replace(/\n/g, '<br />') }}/>
@@ -183,7 +178,7 @@ export default function ResearchPage() {
                  <Card>
                     <AccordionItem value="schools" className="border-b-0">
                         <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2"><BrainCircuit className="text-primary"/> Major Schools</CardTitle>
+                            <CardTitle className="flex items-center gap-2 text-lg"><BrainCircuit className="text-primary"/> Major Schools</CardTitle>
                         </AccordionTrigger>
                         <AccordionContent className="p-6 pt-0">
                             <div className="flex flex-wrap gap-2">
@@ -196,7 +191,7 @@ export default function ResearchPage() {
                 <Card>
                      <AccordionItem value="concepts" className="border-b-0">
                         <AccordionTrigger className="p-6">
-                           <CardTitle className="flex items-center gap-2"><Sparkles className="text-primary"/> Key Concepts</CardTitle>
+                           <CardTitle className="flex items-center gap-2 text-lg"><Sparkles className="text-primary"/> Key Concepts</CardTitle>
                         </AccordionTrigger>
                         <AccordionContent className="p-6 pt-0 space-y-4">
                             {results.keyConcepts.map((item, index) => (
@@ -212,7 +207,7 @@ export default function ResearchPage() {
                 <Card>
                     <AccordionItem value="texts" className="border-b-0">
                         <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2"><Book className="text-primary"/> Important Texts</CardTitle>
+                            <CardTitle className="flex items-center gap-2 text-lg"><Book className="text-primary"/> Important Texts</CardTitle>
                         </AccordionTrigger>
                         <AccordionContent className="p-6 pt-0 space-y-3">
                            {results.importantTexts.map((item, index) => (
@@ -228,7 +223,7 @@ export default function ResearchPage() {
                 <Card>
                     <AccordionItem value="links" className="border-b-0">
                         <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2"><LinkIcon className="text-primary"/> Cross-System Links</CardTitle>
+                            <CardTitle className="flex items-center gap-2 text-lg"><LinkIcon className="text-primary"/> Cross-System Links</CardTitle>
                         </AccordionTrigger>
                         <AccordionContent className="p-6 pt-0 space-y-2">
                              {results.crossSystemLinks.map((item, index) => (
@@ -243,7 +238,7 @@ export default function ResearchPage() {
                 <Card>
                     <AccordionItem value="variations" className="border-b-0">
                         <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2"><Map className="text-primary"/> Regional Variations & Practical Applications</CardTitle>
+                            <CardTitle className="flex items-center gap-2 text-lg"><Map className="text-primary"/> Regional Variations & Practical Applications</CardTitle>
                         </AccordionTrigger>
                         <AccordionContent className="p-6 pt-0 space-y-4">
                              <div>
@@ -261,7 +256,7 @@ export default function ResearchPage() {
                 <Card>
                      <AccordionItem value="relevance" className="border-b-0">
                         <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2"><Lightbulb className="text-primary"/> Modern Relevance & Unresolved Questions</CardTitle>
+                            <CardTitle className="flex items-center gap-2 text-lg"><Lightbulb className="text-primary"/> Modern Relevance & Unresolved Questions</CardTitle>
                         </AccordionTrigger>
                         <AccordionContent className="p-6 pt-0 space-y-4">
                             <div>
@@ -281,7 +276,7 @@ export default function ResearchPage() {
                 <Card>
                     <AccordionItem value="related" className="border-b-0">
                         <AccordionTrigger className="p-6">
-                            <CardTitle className="flex items-center gap-2"><HelpCircle className="text-primary"/> Suggested Related Topics</CardTitle>
+                            <CardTitle className="flex items-center gap-2 text-lg"><HelpCircle className="text-primary"/> Suggested Related Topics</CardTitle>
                         </AccordionTrigger>
                         <AccordionContent className="p-6 pt-0">
                            <div className="space-y-2">
@@ -301,5 +296,20 @@ export default function ResearchPage() {
         )}
       </AnimatePresence>
     </div>
+  );
+
+  return (
+    <ModuleScreen
+      themeId="research"
+      header={
+        <ModuleHeader
+          icon={"🔬"}
+          title="IKS Research Engine"
+          subtitle="A deep academic research assistant for Indian Knowledge Systems."
+          level={depthLevel}
+        />
+      }
+      content={content}
+    />
   );
 }

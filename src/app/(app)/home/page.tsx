@@ -1,12 +1,14 @@
-'use client';
+"use client";
 
 import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useRouter } from 'next/navigation';
 import { homeLibrary, libraryCategories } from '@/lib/data/home-library';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Logo } from '@/components/Logo';
 import CategoriesGrid from '@/components/CategoriesGrid';
+import { ModuleScreen } from '@/components/layout/ModuleScreen';
+import { ModuleHeader } from '@/components/layout/ModuleHeader';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -27,54 +29,56 @@ export default function HomePage() {
 
   const filteredLibrary = selectedCategory ? homeLibrary.filter(item => item.category === selectedCategory) : [];
 
-  return (
-    <div className="container mx-auto max-w-lg p-4 space-y-6">
-      <header className="py-4 text-center">
-        <Logo className="w-12 h-12 mx-auto mb-2 text-primary" />
-        <h1 className="text-3xl font-headline font-bold text-foreground">BrahmaSetu</h1>
-        <p className="text-muted-foreground text-sm">Your primary mentor for navigating ancient wisdom.</p>
-      </header>
+  const content = (
+      <AnimatePresence mode="wait">
+        {selectedCategory ? (
+          <motion.div
+            key="books"
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -50 }}
+          >
+            <div className="space-y-3 h-[calc(100vh-12rem)] overflow-y-auto">
+              {filteredLibrary.map((item) => (
+                <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
+                  <CardHeader>
+                    <CardTitle className="text-sm font-headline">{item.title}</CardTitle>
+                  </CardHeader>
+                </Card>
+              ))}
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="categories"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, x: 50 }}
+            className="h-[calc(100vh-10rem)] overflow-y-auto"
+          >
+            <CategoriesGrid categories={libraryCategories} onCategoryClick={handleCategoryClick} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+  );
 
-      <div className="w-full">
-        <AnimatePresence mode="wait">
-          {selectedCategory ? (
-            <motion.div
-              key="books"
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -50 }}
-            >
-              <Card className="h-[calc(100vh-18rem)]">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle>{selectedCategory}</CardTitle>
-                    <button onClick={handleBackToCategories} className="text-sm text-primary hover:underline">Back</button>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-3 h-[calc(100vh-23.5rem)] overflow-y-auto p-4">
-                  {filteredLibrary.map((item) => (
-                    <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
-                      <CardHeader>
-                        <CardTitle className="text-base font-headline">{item.title}</CardTitle>
-                      </CardHeader>
-                    </Card>
-                  ))}
-                </CardContent>
-              </Card>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="categories"
-              initial={{ opacity: 0, x: 0 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 50 }}
-              className="h-[calc(100vh-16rem)] overflow-y-auto"
-            >
-              <CategoriesGrid categories={libraryCategories} onCategoryClick={handleCategoryClick} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+  return (
+    <ModuleScreen
+      themeId="home"
+      header={
+        <ModuleHeader
+          icon={
+            selectedCategory ? (
+              <button onClick={handleBackToCategories} className="flex items-center justify-center w-full h-full">
+                <ArrowLeft/>
+              </button>
+            ) : "🏠"
+          }
+          title={selectedCategory || "IKS Library"}
+          subtitle={selectedCategory ? "Select a text to explore" : "Your gateway to Indian Knowledge Systems."}
+        />
+      }
+      content={content}
+    />
   );
 }
