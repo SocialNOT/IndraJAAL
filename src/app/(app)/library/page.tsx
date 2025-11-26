@@ -1,7 +1,38 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Book, Sparkles } from "lucide-react";
+
+// Mock data for ancient texts
+const ancientTexts = [
+  {
+    title: "The Vedas",
+    description: "The most ancient Hindu scriptures, containing hymns, philosophy, and guidance on ritual.",
+  },
+  {
+    title: "The Upanishads",
+    description: "A collection of texts that contain some of the central philosophical concepts of Hinduism.",
+  },
+  {
+    title: "The Bhagavad Gita",
+    description: "A 700-verse Hindu scripture that is part of the epic Mahabharata.",
+  },
+  {
+    title: "The Yoga Sutras of Patanjali",
+    description: "Aphoristic collection on the theory and practice of yoga.",
+  },
+  {
+    title: "The Puranas",
+    description: "A vast genre of Indian literature about a wide range of topics, particularly myths and legends.",
+  },
+];
+
+const engagementStarters = [
+    "What is Dharma?",
+    "Explain the concept of Maya.",
+    "Tell me about the three Gunas."
+]
 
 export default function LibraryPage() {
   return (
@@ -20,9 +51,31 @@ export default function LibraryPage() {
           <Card>
             <CardHeader>
               <CardTitle>Explore Knowledge</CardTitle>
+              <CardDescription>Engage with starters or dive into ancient texts.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-muted-foreground">Content for knowledge exploration coming soon.</p>
+            <CardContent className="space-y-6">
+                <div>
+                    <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Sparkles className="w-5 h-5 text-primary" /> Starters</h3>
+                    <div className="flex flex-wrap gap-2">
+                        {engagementStarters.map(starter => (
+                            <Button key={starter} variant="outline" size="sm">{starter}</Button>
+                        ))}
+                    </div>
+                </div>
+
+                <div>
+                    <h3 className="text-lg font-semibold mb-2 flex items-center gap-2"><Book className="w-5 h-5 text-primary" /> Knowledge Library</h3>
+                    <div className="space-y-3">
+                        {ancientTexts.map((text) => (
+                        <Card key={text.title} className="hover:bg-muted/50 cursor-pointer transition-colors">
+                            <CardHeader>
+                                <CardTitle className="text-base font-headline">{text.title}</CardTitle>
+                                <CardDescription className="text-xs">{text.description}</CardDescription>
+                            </CardHeader>
+                        </Card>
+                        ))}
+                    </div>
+                </div>
             </CardContent>
           </Card>
         </TabsContent>
