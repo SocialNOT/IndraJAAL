@@ -62,7 +62,6 @@ export default function HomePage() {
                       <Card key={item.title} className="hover:bg-muted/50 cursor-pointer transition-colors" onClick={() => handleBookClick(item.title)}>
                         <CardHeader>
                           <CardTitle className="text-base font-headline">{item.title}</CardTitle>
-                          <CardDescription className="text-xs">{item.description}</CardDescription>
                         </CardHeader>
                       </Card>
                     ))}
