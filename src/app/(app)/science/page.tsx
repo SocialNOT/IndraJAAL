@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,13 +10,14 @@ import { scientificTopics, engagementStarters } from "@/lib/data/science";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getVijnanaGuideResponseAction } from "@/app/actions";
+import ReactMarkdown from 'react-markdown';
 
 interface Message {
   role: 'user' | 'bot';
   content: string;
 }
 
-export default function SciencePage() {
+export default function SciencePage({}: {}) {
   const [activeTab, setActiveTab] = useState('explore');
   const [guideInput, setGuideInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -123,7 +125,11 @@ export default function SciencePage() {
                           : 'bg-muted'
                       }`}
                     >
-                      {msg.content}
+                      {msg.role === 'user' ? (
+                        msg.content
+                      ) : (
+                        <ReactMarkdown className="prose prose-sm dark:prose-invert max-w-none">{msg.content}</ReactMarkdown>
+                      )}
                     </div>
                     {msg.role === 'user' && <User className="w-6 h-6 text-primary flex-shrink-0" />}
                   </motion.div>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,13 +10,14 @@ import { mantraLibrary, engagementStarters } from "@/lib/data/shastra";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getMantraGuideResponseAction } from "@/app/actions";
+import ReactMarkdown from 'react-markdown';
 
 interface Message {
   role: 'user' | 'bot';
   content: string;
 }
 
-export default function ShastraPage() {
+export default function ShastraPage({}: {}) {
   const [activeTab, setActiveTab] = useState('explore');
   const [guideInput, setGuideInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -124,7 +126,11 @@ export default function ShastraPage() {
                           : 'bg-muted'
                       }`}
                     >
-                      {msg.content}
+                      {msg.role === 'user' ? (
+                        msg.content
+                      ) : (
+                        <ReactMarkdown className="prose prose-sm dark:prose-invert max-w-none">{msg.content}</ReactMarkdown>
+                      )}
                     </div>
                     {msg.role === 'user' && <User className="w-6 h-6 text-primary flex-shrink-0" />}
                   </motion.div>
