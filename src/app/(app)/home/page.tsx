@@ -1,18 +1,29 @@
+
 'use client';
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Logo } from '@/components/Logo';
 import { getUniversalGuideResponseAction } from '@/app/actions';
-import { Bot, User, Hourglass } from 'lucide-react';
+import { Bot, User, Hourglass, Mic, BookOpen, Sun, BrainCircuit, Shield, Microscope } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import Link from 'next/link';
 
 interface Message {
   role: 'user' | 'bot';
   content: string;
 }
+
+const modules = [
+    { name: 'Knowledge', href: '/library', icon: BookOpen },
+    { name: 'Shastra', href: '/shastra', icon: Sun },
+    { name: 'Psychology', href: '/psychology', icon: BrainCircuit },
+    { name: 'Ayurveda', href: '/ayurveda', icon: Shield },
+    { name: 'Science', href: '/science', icon: Microscope },
+]
 
 export default function HomePage() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -44,65 +55,112 @@ export default function HomePage() {
   };
 
   return (
-    <div className="container mx-auto max-w-lg p-4 flex flex-col h-[calc(100vh-8rem)]">
+    <div className="container mx-auto max-w-lg p-4 space-y-6">
       <header className="py-4 text-center">
         <Logo className="w-12 h-12 mx-auto mb-2 text-primary" />
-        <h1 className="text-2xl font-headline font-bold text-foreground">Universal Guide</h1>
-        <p className="text-muted-foreground text-sm">Your primary mentor for navigating BrahmaSetu.</p>
+        <h1 className="text-3xl font-headline font-bold text-foreground">BrahmaSetu</h1>
+        <p className="text-muted-foreground text-sm">Your primary mentor for navigating ancient wisdom.</p>
       </header>
 
-      <Card className="flex-1 flex flex-col">
-        <CardContent className="flex-1 p-4 space-y-4 overflow-y-auto">
-          {messages.length === 0 && (
-            <div className="text-center text-muted-foreground h-full flex items-center justify-center">
-                <p>Ask anything, or ask where to begin your journey.</p>
-            </div>
-          )}
-          <AnimatePresence>
-            {messages.map((msg, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                className={`flex items-start gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}
-              >
-                {msg.role === 'bot' && <Bot className="w-6 h-6 text-primary flex-shrink-0" />}
-                <div className={`rounded-lg px-3 py-2 text-sm ${
-                    msg.role === 'user'
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted'
-                  }`}
-                >
-                  {msg.content}
+      <Tabs defaultValue="explore" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="explore">Explore</TabsTrigger>
+          <TabsTrigger value="guide">Universal Guide</TabsTrigger>
+        </TabsList>
+        <TabsContent value="explore">
+          <div className="space-y-6">
+            <Link href="/record">
+              <Card className="bg-primary/10 border-primary/50 hover:bg-primary/20 transition-colors cursor-pointer">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 font-headline">
+                    <Mic className="w-6 h-6 text-primary" />
+                    Quick Voice Diagnostic
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">Record your voice to get instant insights into your current state of being.</p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-lg">Core Modules</CardTitle>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-4">
+                    {modules.map(module => (
+                        <Link href={module.href} key={module.name}>
+                            <div className="flex flex-col items-center gap-2 p-4 rounded-lg hover:bg-muted cursor-pointer transition-colors">
+                                <module.icon className="w-8 h-8 text-primary" />
+                                <span className="text-sm font-medium text-center">{module.name}</span>
+                            </div>
+                        </Link>
+                    ))}
+                </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+        <TabsContent value="guide">
+          <Card className="flex flex-col h-[calc(100vh-18rem)]">
+             <CardHeader>
+                <CardTitle>Chat with the Universal Guide</CardTitle>
+                <CardDescription>Ask anything, or ask where to begin your journey.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1 p-4 space-y-4 overflow-y-auto">
+              {messages.length === 0 && (
+                <div className="text-center text-muted-foreground h-full flex items-center justify-center">
+                    <p>e.g., "Where should I start?"</p>
                 </div>
-                {msg.role === 'user' && <User className="w-6 h-6 text-primary flex-shrink-0" />}
-              </motion.div>
-            ))}
-          </AnimatePresence>
-          {isLoading && (
-            <div className="flex items-center gap-3">
-              <Bot className="w-6 h-6 text-primary flex-shrink-0" />
-              <div className="rounded-lg px-3 py-2 bg-muted">
-                <Hourglass className="w-4 h-4 animate-spin" />
-              </div>
+              )}
+              <AnimatePresence>
+                {messages.map((msg, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    className={`flex items-start gap-3 ${msg.role === 'user' ? 'justify-end' : ''}`}
+                  >
+                    {msg.role === 'bot' && <Bot className="w-6 h-6 text-primary flex-shrink-0" />}
+                    <div className={`rounded-lg px-3 py-2 text-sm max-w-[80%] ${
+                        msg.role === 'user'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted'
+                      }`}
+                    >
+                      {msg.content}
+                    </div>
+                    {msg.role === 'user' && <User className="w-6 h-6 text-primary flex-shrink-0" />}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+              {isLoading && (
+                <div className="flex items-center gap-3">
+                  <Bot className="w-6 h-6 text-primary flex-shrink-0" />
+                  <div className="rounded-lg px-3 py-2 bg-muted">
+                    <Hourglass className="w-4 h-4 animate-spin" />
+                  </div>
+                </div>
+              )}
+            </CardContent>
+            <div className="p-4 border-t">
+              <form onSubmit={handleSendMessage} className="flex gap-2">
+                <Input
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  placeholder="Ask the Universal Guide..."
+                  disabled={isLoading}
+                />
+                <Button type="submit" disabled={isLoading || !input.trim()}>
+                  Send
+                </Button>
+              </form>
             </div>
-          )}
-        </CardContent>
-        <div className="p-4 border-t">
-          <form onSubmit={handleSendMessage} className="flex gap-2">
-            <Input
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              placeholder="Ask the Universal Guide..."
-              disabled={isLoading}
-            />
-            <Button type="submit" disabled={isLoading || !input.trim()}>
-              Send
-            </Button>
-          </form>
-        </div>
-      </Card>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
+
+    
