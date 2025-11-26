@@ -69,7 +69,7 @@ export default function LibraryPage() {
   return (
     <div className="container mx-auto max-w-lg p-4 space-y-6">
       <header className="py-4">
-        <p className="text-muted-foreground">Ancient wisdom, modern insights.</p>
+        
       </header>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
