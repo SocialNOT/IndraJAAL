@@ -1,15 +1,13 @@
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 
 const categories = [
+    "Knowledge",
+    "Shastra",
+    "Psychology",
     "Ayurveda",
-    "Yoga Sutras",
-    "Vedanta",
-    "Mantra & Sound",
-    "Prana & Chakras",
-    "Mind Training",
-    "Stories & Parables"
+    "Science"
 ]
 
 export default function LibraryPage() {
@@ -22,7 +20,7 @@ export default function LibraryPage() {
 
         <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input placeholder="Search Ayurveda, Vedanta, Yoga..." className="pl-10 h-12"/>
+            <Input placeholder="Search Knowledge, Ayurveda, Science..." className="pl-10 h-12"/>
         </div>
 
       <div className="grid grid-cols-2 gap-4">
