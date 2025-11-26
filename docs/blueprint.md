@@ -1,79 +1,139 @@
-# BrahmaSetu App Blueprint
+# BrahmaSetu App: Phased Development Blueprint
 
-## 1. Core Concept: The "BrahmaSetu Engine"
-
-BrahmaSetu is a personalized platform for holistic well-being, bridging ancient Indian wisdom with modern scientific understanding. The core of the app is an "engine" built upon five distinct yet interconnected modules: **Knowledge, Shastra, Psychology, Ayurveda, and Science**.
-
-The engine's purpose is to guide the user on a transformative journey by:
-1.  **Assessing:** Understanding the user's unique mental, emotional, and physical state through voice diagnostics, quizzes, and interactions.
-2.  **Synthesizing:** Integrating insights from all five modules to create a holistic profile of the user.
-3.  **Personalizing:** Delivering tailored content, rituals, and recommendations that evolve with the user.
+This document outlines a phased approach to building the BrahmaSetu application. Each phase represents a set of related features that build upon the previous one.
 
 ---
 
-## 2. The Five Core Modules
+### **Phase 1: Foundation & Core User Experience**
 
-These modules will form the main navigation and content pillars of the app.
+**Goal:** Establish the app's foundational structure, including user onboarding, core navigation, and basic user profile display. This phase sets the stage for all future development.
 
-### 2.1. Knowledge Module
-- **Core Purpose:** To provide foundational, accessible wisdom from various schools of Indian thought. This is the user's starting point for intellectual exploration.
-- **Key Features:**
-    - **"Wisdom of the Day":** A daily, digestible quote or concept from a key text.
-    - **Interactive Articles:** In-depth explorations of topics like Dharma, Karma, and the nature of consciousness, with embedded definitions and related concepts.
-    - **Concept Library:** A searchable glossary of key Sanskrit terms and philosophical concepts.
-- **AI Integration:**
-    - An AI-powered "Guru" persona that can answer user questions about any concept, providing explanations in simple terms and offering analogies.
-    - Summarization of complex texts into key takeaways.
+**Status: Largely Complete.**
 
-### 2.2. Shastra Module
-- **Core Purpose:** To offer practical applications of sacred texts (Shastras) through structured learning and chanting. This module focuses on the energetic and vibrational aspects of wisdom.
-- **Key Features:**
-    - **Shloka Library:** A collection of important shlokas and mantras from texts like the Bhagavad Gita and Upanishads.
-    - **Guided Chanting:** Audio-led sessions with phonetic guides and translations to help users learn pronunciation and meaning.
-    - **"Shastra Deep Dive":** Thematic studies that connect various shlokas to solve a particular life problem (e.g., managing anger, finding purpose).
-- **AI Integration:**
-    - AI-driven feedback on the user's chanted audio for pronunciation and rhythm.
-    - An AI "Mantra Expert" that can recommend specific mantras based on the user's stated goals or diagnosed emotional state.
+#### **1.1. Interface & UI:**
+-   **Onboarding Flow:** A multi-step process to capture essential user data.
+    -   Step 1: Language Selection.
+    -   Step 2: Tridosha Assessment (Dosha Quiz).
+    -   Step 3: Sankalpa (Intention) Setup.
+    -   Step 4: Preferred Guidance Style.
+    -   Step 5: Completion screen summarizing inputs.
+-   **Authentication:** A simple entry point for users to sign in or continue as a guest.
+-   **Main Layout:** A clean, mobile-first layout using a bottom navigation bar.
+-   **Bottom Navigation:**
+    -   Five core modules: Knowledge, Shastra, Psychology, Ayurveda, Science.
+    -   A "More" tab to access secondary screens like Home and Profile.
+-   **Home Page (`/home`):** A central dashboard concept (currently shows module links).
+-   **Profile Page (`/profile`):** Displays user's name, avatar, Sankalpa, and visualizations for Dosha and Guna profiles.
+-   **Module Pages:** Placeholder pages for each of the five core modules.
 
-### 2.3. Psychology Module
-- **Core Purpose:** To bridge Yogic and Vedantic psychology with modern psychological frameworks, helping users understand their mind (Vritti) and emotional patterns.
-- **Key Features:**
-    - **Mind-Pattern Journal:** A guided journal where users can log their thoughts, with AI analysis to identify recurring vritti patterns (e.g., anxiety, overthinking).
-    - **Emotional State Tracker:** Regular check-ins to log emotional states, building a long-term map of the user's psychological well-being.
-    - **Guided Meditations:** Practices designed to address specific psychological challenges, such as emotional fatigue or lack of focus.
-- **AI Integration:**
-    - **Voice Analysis:** The existing voice diagnostic will be a core feature, analyzing tone and speech to infer the user's dominant Guna and emotional state.
-    - The AI will act as a "Yogic Counselor," suggesting vritti replacements and mindfulness techniques based on journal entries and voice analysis.
+#### **1.2. Functions & Logic:**
+-   Client-side state management for the onboarding flow.
+-   Navigation between pages using Next.js App Router.
+-   Static data for the Dosha quiz questions and options.
+-   Display of mock data for charts on the profile page.
 
-### 2_4. Ayurveda Module
-- **Core Purpose:** To provide personalized lifestyle, diet, and daily routine (Dinacharya) recommendations based on the principles of Ayurveda.
-- **Key Features:**
-    - **Dosha Profile:** The initial onboarding quiz will determine the user's Prakriti (natural constitution), and ongoing diagnostics will track their Vikriti (current imbalance).
-    - **Personalized Rituals:** The AI will generate daily and seasonal rituals, including recommendations for diet, exercise, and self-care (e.g., Abhyanga).
-    - **Recipe & Herb Library:** A collection of Ayurvedic recipes and information on herbs tailored to the user's dosha.
-- **AI Integration:**
-    - The **Personalized Ritual Generation** flow will be central here, using the user's dosha, sankalpa, and stress levels as input.
-    - An "Ayurvedic Practitioner" AI that can suggest simple home remedies and lifestyle adjustments for common imbalances.
-
-### 2.5. Science Module
-- **Core Purpose:** To connect the practices and concepts from the other modules to modern scientific research and data. This builds credibility and provides a rational-material understanding.
-- **Key Features:**
-    - **Research Hub:** A curated library of scientific papers, articles, and studies on topics like meditation, breathwork, and the gut-brain axis.
-    - **"Science Behind the Practice":** Short, simple explanations accompanying rituals and meditations, detailing their physiological and neurological benefits.
-    - **Bio-feedback Integration (Future Scope):** Connect with health wearables (like Oura, Fitbit) to correlate practices with measurable changes in sleep, heart rate variability (HRV), and other biometrics.
-- **AI Integration:**
-    - An AI "Research Assistant" that can find scientific evidence related to a specific practice or concept from the other modules. For example, a user could ask, "Show me the science behind Nadi Shodhana."
+#### **1.3. Libraries & Datasets:**
+-   **Libraries:** Next.js, React, TypeScript, Tailwind CSS, ShadCN/UI, Lucide React, Recharts, Framer Motion.
+-   **Datasets:** Static JSON for quiz questions within the component.
 
 ---
 
-## 3. The User Journey & Logic
+### **Phase 2: Voice Diagnostic & The Knowledge Module**
 
-1.  **Onboarding:** The user completes the onboarding process: Language -> Dosha Quiz -> Sankalpa -> Guidance Style. This creates the initial user profile.
-2.  **Home Page (Dashboard):** The home page is the output of the "BrahmaSetu Engine." It will display:
-    - **Today's Personalized Ritual:** Generated by the AI based on the user's profile and recent diagnostics.
-    - **Quick Diagnostic:** The "Record Your Inner Voice" feature, prominently displayed to encourage frequent check-ins.
-    - **Module Insights:** Cards presenting snippets of content from each of the five modules, personalized based on user activity and profile (e.g., a relevant Shloka, a scientific fact about sleep, a psychological insight).
-3.  **Interaction & Evolution:**
-    - As the user interacts with the app (completes rituals, reads articles, logs journal entries), their profile is continuously updated.
-    - The **Multi-Agent Insights** flow will run periodically in the background, synthesizing data from all five module "agents" to generate a "Consensus Insight" that can be displayed on the home page, providing a holistic view of the user's progress.
-    - Recommendations become more refined and targeted over time, creating a deeply personal and adaptive experience.
+**Goal:** Implement the core AI-driven diagnostic tool and build out the first content-rich module, "Knowledge."
+
+#### **2.1. Interface & UI:**
+-   **Voice Diagnostic (`/record`):**
+    -   A simple, intuitive interface for recording audio.
+    -   Clear states for `idle`, `recording`, and `processing`.
+    -   A results page (`/record/results`) to beautifully display the AI-generated analysis, including Dosha imbalance, mind analysis, and a personalized ritual.
+-   **Knowledge Module (`/library`):**
+    -   Rename "Library" to "Knowledge".
+    -   Display "Wisdom of the Day" as a prominent card.
+    -   Create a list of interactive articles (initially from a static dataset).
+    -   Implement a detail view to read a full article.
+    -   Search functionality to filter articles.
+
+#### **2.2. Functions & Logic:**
+-   **AI Flow (Voice):**
+    -   Implement `analyzeVoice` Genkit flow (`/src/ai/flows/voice-diagnostic-analysis.ts`).
+    -   Input: User's voice recording (as a data URI).
+    -   Output: A structured JSON object containing `doshaImbalance`, `mindAnalysis`, `vedanticInsight`, and `personalizedRitual`.
+    -   The front-end will capture microphone audio, convert it to a data URI, and send it to the Next.js server action that invokes the Genkit flow.
+-   **Content Management (Knowledge):**
+    -   Create a JSON file (`src/lib/data/knowledge.json`) to act as a simple database for articles and wisdom quotes.
+    -   Logic to fetch and display a random "Wisdom of the Day" quote.
+    -   Logic to list and filter articles based on search input.
+
+#### **2.3. Libraries & Datasets:**
+-   **Libraries:** Genkit (`@genkit-ai/google-genai`), Zod (for schema validation).
+-   **Datasets:** A new `knowledge.json` file containing articles and quotes. (e.g., `{ "wisdomQuotes": [...], "articles": [...] }`).
+
+---
+
+### **Phase 3: Shastra & Psychology Modules**
+
+**Goal:** Introduce practical applications of sacred texts and tools for mental self-awareness.
+
+#### **3.1. Interface & UI:**
+-   **Shastra Module (`/shastra`):**
+    -   A searchable/filterable library of Shlokas and Mantras.
+    -   A detail view for each Shloka showing the text, transliteration, translation, and a "Guided Chanting" button.
+    -   The "Guided Chanting" interface will include an audio player and synchronized text highlighting.
+-   **Psychology Module (`/psychology`):**
+    -   **Mind-Pattern Journal:** A simple page with a `Textarea` for users to write journal entries.
+    -   An "Analyze Entry" button to trigger AI analysis.
+    -   Display of AI-identified `vritti` patterns below the entry.
+    -   **Emotional State Tracker:** A simple component (perhaps on this page or the home page) for users to log their mood.
+
+#### **3.2. Functions & Logic:**
+-   **AI Flow (Shastra Pronunciation - Future Scope):** An advanced flow to analyze user's chanted audio and provide feedback. (For now, we will focus on providing pre-recorded audio).
+-   **AI Flow (Mind-Pattern Journal):**
+    -   A new Genkit flow, `analyzeJournalEntry`.
+    -   Input: A string of text from the user's journal.
+    -   Output: A list of identified recurring thought patterns (vrittis).
+-   **Content Management (Shastra):**
+    -   Create a `shastras.json` file to store Shlokas, their meanings, and links to audio files.
+-   **State Management:** Store journal entries and mood history in the user's profile (requires database setup in a later phase).
+
+#### **3.3. Libraries & Datasets:**
+-   **Libraries:** (Potentially an audio player library if needed).
+-   **Datasets:** `shastras.json` file. `psychology.json` for any static content or guidance.
+
+---
+
+### **Phase 4: Ayurveda & Science Modules + User Persistence**
+
+**Goal:** Provide personalized lifestyle recommendations and scientific validation, and implement Firebase to save user data.
+
+#### **4.1. Interface & UI:**
+-   **Ayurveda Module (`/ayurveda`):**
+    -   Display the user's Dosha Profile (from onboarding).
+    -   A section for "Today's Personalized Rituals" generated by AI.
+    -   A library of Ayurvedic recipes and herbs, filterable by Dosha.
+-   **Science Module (`/science`):**
+    -   A curated list of articles and studies connecting ancient practices to modern science.
+    -   A "Science Behind the Practice" section within other modules (e.g., a link next to a meditation technique).
+-   **User Profile (`/profile`):**
+    -   Show saved rituals, mantras, and articles.
+    -   Display progress charts based on journal entries and mood logs.
+
+#### **4.2. Functions & Logic:**
+-   **Firebase Integration:**
+    -   Set up Firebase Authentication (Google, Email).
+    -   Set up Firestore database to store user profiles, including onboarding results, journal entries, saved items, and progress.
+    -   Create security rules to ensure users can only access their own data.
+-   **AI Flow (Personalized Rituals):**
+    -   Implement the `personalizedRitual` Genkit flow (`/src/ai/flows/personalized-ritual-generation.ts`).
+    -   Input: User's Dosha, Sankalpa, and recent stress/mood indicators.
+    -   Output: A list of tailored ritual steps (diet, exercise, self-care).
+-   **Data Fetching:** Convert pages to fetch data from Firestore instead of mock data or local JSON files.
+
+#### **4.3. Libraries & Datasets:**
+-   **Libraries:** `firebase` (for client-side auth and Firestore).
+-   **Datasets:** `ayurveda.json` (recipes, herbs), `science.json` (articles, studies).
+-   **Backend:** `backend.json` and `firestore.rules` for Firebase configuration.
+
+---
+
+This phased approach provides a clear roadmap. Please let me know if this blueprint aligns with your vision, and we can begin with the next steps.
