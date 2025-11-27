@@ -60,31 +60,201 @@ body {
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
   }
-  .saffron {
-    --background: 25 15% 10%;
-    --foreground: 30 20% 95%;
-    --card: 25 15% 14%;
-    --card-foreground: 30 20% 95%;
-    --popover: 25 15% 10%;
-    --popover-foreground: 30 20% 95%;
-    --primary: 38 92% 50%;
-    --primary-foreground: 40 50% 5%;
-    --secondary: 30 10% 25%;
-    --secondary-foreground: 30 20% 95%;
-    --muted: 30 10% 25%;
-    --muted-foreground: 30 10% 70%;
-    --accent: 30 10% 25%;
-    --accent-foreground: 30 20% 95%;
-    --destructive: 0 70% 40%;
+
+  /* Surya - Sunday */
+  .theme-surya {
+    --background: 45 100% 97%;
+    --foreground: 25 80% 15%;
+    --card: 45 100% 95%;
+    --card-foreground: 25 80% 15%;
+    --popover: 45 100% 97%;
+    --popover-foreground: 25 80% 15%;
+    --primary: 35 90% 55%; /* Warm Orange */
+    --primary-foreground: 25 80% 5%;
+    --secondary: 40 85% 92%;
+    --secondary-foreground: 25 80% 10%;
+    --muted: 40 85% 92%;
+    --muted-foreground: 25 50% 45%;
+    --accent: 30 90% 88%;
+    --accent-foreground: 25 80% 10%;
+    --destructive: 0 75% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 30 10% 30%;
-    --input: 30 10% 30%;
-    --ring: 38 92% 50%;
-    --chart-1: 38 92% 50%;
-    --chart-2: 30 80% 55%;
-    --chart-3: 20 70% 45%;
-    --chart-4: 10 60% 40%;
-    --chart-5: 0 50% 35%;
+    --border: 40 80% 85%;
+    --input: 40 80% 85%;
+    --ring: 35 90% 55%;
+    --chart-1: 45 95% 50%; /* Gold */
+    --chart-2: 35 90% 55%; /* Warm Orange */
+    --chart-3: 20 85% 50%; /* Deeper Orange */
+    --chart-4: 5 80% 55%; /* Deep Red */
+    --chart-5: 50 100% 75%; /* Bright Yellow */
+  }
+
+  /* Chandra - Monday */
+  .theme-chandra {
+    --background: 220 25% 10%;
+    --foreground: 220 20% 95%;
+    --card: 220 25% 15%;
+    --card-foreground: 220 20% 95%;
+    --popover: 220 25% 10%;
+    --popover-foreground: 220 20% 95%;
+    --primary: 210 100% 70%; /* Soft Blue */
+    --primary-foreground: 210 100% 10%;
+    --secondary: 220 20% 25%;
+    --secondary-foreground: 220 20% 95%;
+    --muted: 220 20% 25%;
+    --muted-foreground: 220 15% 65%;
+    --accent: 220 15% 30%;
+    --accent-foreground: 220 20% 95%;
+    --destructive: 0 70% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 20% 30%;
+    --input: 220 20% 30%;
+    --ring: 210 100% 70%;
+    --chart-1: 200 100% 80%; /* Silver */
+    --chart-2: 210 100% 70%; /* Soft Blue */
+    --chart-3: 220 15% 80%; /* Light Grey */
+    --chart-4: 240 30% 30%; /* Deep Indigo */
+    --chart-5: 210 20% 98%; /* Cool White */
+  }
+
+  /* Mangala - Tuesday */
+  .theme-mangala {
+    --background: 15 20% 12%;
+    --foreground: 15 30% 90%;
+    --card: 15 20% 18%;
+    --card-foreground: 15 30% 90%;
+    --popover: 15 20% 12%;
+    --popover-foreground: 15 30% 90%;
+    --primary: 0 80% 60%; /* Fiery Red */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 15 25% 25%;
+    --secondary-foreground: 15 30% 90%;
+    --muted: 15 25% 25%;
+    --muted-foreground: 15 20% 60%;
+    --accent: 15 30% 30%;
+    --accent-foreground: 15 30% 90%;
+    --destructive: 10 90% 65%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 15 20% 30%;
+    --input: 15 20% 30%;
+    --ring: 0 80% 60%;
+    --chart-1: 0 80% 60%; /* Fiery Red */
+    --chart-2: 20 60% 50%; /* Terracotta */
+    --chart-3: 25 40% 30%; /* Dark Brown */
+    --chart-4: 15 70% 55%; /* Burnt Orange */
+    --chart-5: 0 0% 10%; /* Black */
+  }
+  
+  /* Budha - Wednesday */
+  .theme-budha {
+    --background: 140 30% 96%;
+    --foreground: 140 40% 10%;
+    --card: 140 30% 94%;
+    --card-foreground: 140 40% 10%;
+    --popover: 140 30% 96%;
+    --popover-foreground: 140 40% 10%;
+    --primary: 150 70% 40%; /* Emerald Green */
+    --primary-foreground: 150 70% 98%;
+    --secondary: 140 25% 90%;
+    --secondary-foreground: 140 40% 10%;
+    --muted: 140 25% 90%;
+    --muted-foreground: 140 20% 40%;
+    --accent: 140 30% 85%;
+    --accent-foreground: 140 40% 10%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 140 20% 80%;
+    --input: 140 20% 80%;
+    --ring: 150 70% 40%;
+    --chart-1: 150 70% 40%; /* Emerald Green */
+    --chart-2: 130 50% 35%; /* Forest Green */
+    --chart-3: 120 40% 85%; /* Light Green */
+    --chart-4: 30 30% 40%;  /* Earthy Brown */
+    --chart-5: 170 60% 45%; /* Teal */
+  }
+
+  /* Brihaspati - Thursday */
+  .theme-brihaspati {
+    --background: 260 20% 15%;
+    --foreground: 40 50% 90%;
+    --card: 260 20% 20%;
+    --card-foreground: 40 50% 90%;
+    --popover: 260 20% 15%;
+    --popover-foreground: 40 50% 90%;
+    --primary: 45 90% 60%; /* Saffron/Gold */
+    --primary-foreground: 45 90% 10%;
+    --secondary: 260 15% 30%;
+    --secondary-foreground: 40 50% 90%;
+    --muted: 260 15% 30%;
+    --muted-foreground: 40 30% 70%;
+    --accent: 260 20% 35%;
+    --accent-foreground: 40 50% 90%;
+    --destructive: 0 70% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 260 15% 35%;
+    --input: 260 15% 35%;
+    --ring: 45 90% 60%;
+    --chart-1: 45 90% 60%; /* Saffron */
+    --chart-2: 270 70% 60%; /* Royal Purple */
+    --chart-3: 40 80% 55%; /* Turmeric Yellow */
+    --chart-4: 240 50% 40%; /* Deep Blue */
+    --chart-5: 50 95% 55%; /* Gold */
+  }
+
+  /* Shukra - Friday */
+  .theme-shukra {
+    --background: 330 30% 98%;
+    --foreground: 330 40% 15%;
+    --card: 330 30% 96%;
+    --card-foreground: 330 40% 15%;
+    --popover: 330 30% 98%;
+    --popover-foreground: 330 40% 15%;
+    --primary: 340 80% 70%; /* Rose Pink */
+    --primary-foreground: 340 80% 10%;
+    --secondary: 330 25% 92%;
+    --secondary-foreground: 330 40% 10%;
+    --muted: 330 25% 92%;
+    --muted-foreground: 330 20% 45%;
+    --accent: 330 30% 88%;
+    --accent-foreground: 330 40% 10%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 330 20% 85%;
+    --input: 330 20% 85%;
+    --ring: 340 80% 70%;
+    --chart-1: 340 80% 70%; /* Rose Pink */
+    --chart-2: 270 60% 80%; /* Lavender */
+    --chart-3: 190 70% 75%; /* Aqua */
+    --chart-4: 25 80% 80%;  /* Soft Peach */
+    --chart-5: 330 20% 90%; /* Pearl White */
+  }
+  
+  /* Shani - Saturday */
+  .theme-shani {
+    --background: 240 10% 8%;
+    --foreground: 240 10% 75%;
+    --card: 240 10% 12%;
+    --card-foreground: 240 10% 75%;
+    --popover: 240 10% 8%;
+    --popover-foreground: 240 10% 75%;
+    --primary: 250 40% 55%; /* Muted Purple */
+    --primary-foreground: 250 40% 98%;
+    --secondary: 240 8% 20%;
+    --secondary-foreground: 240 10% 75%;
+    --muted: 240 8% 20%;
+    --muted-foreground: 240 5% 50%;
+    --accent: 240 10% 25%;
+    --accent-foreground: 240 10% 75%;
+    --destructive: 0 60% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 25%;
+    --input: 240 8% 25%;
+    --ring: 250 40% 55%;
+    --chart-1: 220 30% 30%; /* Deep Navy */
+    --chart-2: 240 5% 25%;  /* Charcoal Grey */
+    --chart-3: 250 40% 55%; /* Muted Purple */
+    --chart-4: 20 15% 25%;  /* Dark Earth */
+    --chart-5: 0 0% 10%;    /* Black */
   }
 }
 

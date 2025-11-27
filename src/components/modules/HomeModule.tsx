@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { categoryToModuleMap, type BookCategory } from "@/lib/data/module-mapping";
 import ReactMarkdown from 'react-markdown';
+import { ThemeToggle } from "../ThemeToggle";
 
 
 const tabs: TabDef[] = [
@@ -77,30 +78,33 @@ export function HomeModule() {
               title={activeChatTopic ? `Chat: ${activeChatTopic}` : "IndraJAAL"}
               subtitle={activeChatTopic ? "Continuing your journey..." : "Your mentor for navigating ancient wisdom."}
             />
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                        <Settings className="h-5 w-5" />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuItem asChild>
-                        <Link href="/profile">
-                            <User className="mr-2 h-4 w-4" />
-                            <span>Profile</span>
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                        <Settings className="mr-2 h-4 w-4" />
-                        <span>Settings</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                         <MessageSquare className="mr-2 h-4 w-4" />
-                        <span>Feedback</span>
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="flex items-center">
+              <ThemeToggle />
+              <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                          <Settings className="h-5 w-5" />
+                      </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                      <DropdownMenuItem asChild>
+                          <Link href="/profile">
+                              <User className="mr-2 h-4 w-4" />
+                              <span>Profile</span>
+                          </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem>
+                          <Settings className="mr-2 h-4 w-4" />
+                          <span>Settings</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem>
+                           <MessageSquare className="mr-2 h-4 w-4" />
+                          <span>Feedback</span>
+                      </DropdownMenuItem>
+                  </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
         </div>
       }
       tabs={<ModuleTabs tabs={tabs} value={activeTab} onChange={setActiveTab} />}
