@@ -33,7 +33,7 @@ export default function BottomNav() {
                 )}
               >
                 <item.icon className={cn("w-5 h-5")} />
-                <span className="text-[10px] font-medium">{item.label}</span>
+                <span className="text-[10px] font-medium hidden md:inline">{item.label}</span>
               </div>
               {isActive && (
                 <motion.div
