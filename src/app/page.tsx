@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { AnimatePresence, motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
-import { ArrowLeft, BookOpen, BrainCircuit, Loader } from "lucide-react";
+import { ArrowLeft, BookOpen, BrainCircuit, Loader, Languages, Copy, Download, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BookSummaryOutput } from "@/ai/flows/book-summary-generation";
 import { generateBookSummaryAction } from "@/app/actions";
@@ -271,6 +271,20 @@ function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
                                     ))}
                                 </ul>
                             </div>
+                            <div className="flex items-center justify-end gap-2 pt-4">
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <Languages className="w-4 h-4" />
+                                </Button>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <Copy className="w-4 h-4" />
+                                </Button>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <Download className="w-4 h-4" />
+                                </Button>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <RefreshCw className="w-4 h-4" />
+                                </Button>
+                            </div>
                         </>
                     ) : (
                          <div className="text-muted-foreground text-center py-8">
@@ -369,3 +383,5 @@ function BeginTab() {
     </div>
   );
 }
+
+    
