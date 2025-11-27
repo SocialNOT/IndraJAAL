@@ -3,8 +3,6 @@
 import { ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import BottomNav from "./BottomNav";
-import { FloatingOrb } from "./FloatingOrb";
-
 
 type ModuleScreenProps = {
   themeId:
@@ -42,7 +40,7 @@ export function ModuleScreen({ themeId, header, tabs, content }: ModuleScreenPro
         </header>
 
         {tabs && (
-          <div className="px-4 pb-2">{tabs}</div>
+          <div className="my-2 px-4">{tabs}</div>
         )}
 
         <main className="relative flex-1 overflow-y-auto px-4 pb-24">
@@ -60,8 +58,6 @@ export function ModuleScreen({ themeId, header, tabs, content }: ModuleScreenPro
         </main>
       </div>
       
-      <FloatingOrb themeId={themeId} />
-
       <BottomNav />
     </div>
   );

@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { AnimatePresence, motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
-import { ArrowLeft, BookOpen, BrainCircuit, Loader, Languages, Copy, Download, RefreshCw, Settings, User, MessageSquare, Send, CornerDownLeft } from "lucide-react";
+import { ArrowLeft, BookOpen, BrainCircuit, Loader, Languages, Copy, Download, RefreshCw, Settings, User, MessageSquare, Send, CornerDownLeft, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BookSummaryOutput } from "@/ai/flows/book-summary-generation";
 import { generateBookSummaryAction, translateTextAction, type TranslateTextInput, type TranslateTextOutput, getUniversalGuideResponseAction } from "@/app/actions";
@@ -274,7 +274,7 @@ function BookshelfItem({ book, isExpanded, onToggle, onContinueReading }: { book
         } finally {
             setIsLoading(false);
         }
-    }, [book, summary, toast]);
+    }, [book.title, book.author, summary, toast]);
 
     useEffect(() => {
         if (isExpanded) {
@@ -310,7 +310,9 @@ function BookshelfItem({ book, isExpanded, onToggle, onContinueReading }: { book
     }
 
     const handleContinueReading = () => {
-        onContinueReading(book.title);
+        const targetModule = categoryToModuleMap[book.category as BookCategory] || '/research';
+        sessionStorage.setItem('researchTopic', book.title);
+        router.push(targetModule);
     };
 
     const displaySummary = translatedSummary || summary;
@@ -384,7 +386,7 @@ function BookshelfItem({ book, isExpanded, onToggle, onContinueReading }: { book
                                     <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast({title: "Coming Soon", description: "Full text download will be available soon."})}>
                                         <Download className="h-4 w-4" />
                                     </Button>
-                                    <Button variant="default" size="sm" className="ml-auto h-7" onClick={handleContinueReading}>
+                                    <Button variant="default" size="sm" className="ml-auto h-7" onClick={() => onContinueReading(book.title)}>
                                         <BookOpen className="mr-2 h-4 w-4" />
                                         Continue Reading
                                     </Button>
@@ -467,6 +469,7 @@ function ChatView({ topic, onExit }: { topic: string; onExit: () => void; }) {
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
+    const router = useRouter();
 
     const callAI = useCallback(async (query: string, existingMessages: Message[]) => {
         setIsLoading(true);
@@ -539,6 +542,9 @@ function ChatView({ topic, onExit }: { topic: string; onExit: () => void; }) {
                     onKeyDown={e => e.key === 'Enter' && handleSend()}
                     disabled={isLoading}
                 />
+                <Button onClick={() => router.push('/record')} variant="ghost" size="icon" disabled={isLoading}>
+                    <Mic />
+                </Button>
                 <Button onClick={handleSend} disabled={isLoading}>
                     <Send />
                 </Button>
