@@ -1,0 +1,489 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the BrahmaSetu application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user.",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number.",
+          "format": "string"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL of the user's profile photo.",
+          "format": "uri"
+        },
+        "creationTime": {
+          "type": "string",
+          "description": "Timestamp of when the user account was created.",
+          "format": "date-time"
+        },
+        "lastSignInTime": {
+          "type": "string",
+          "description": "Timestamp of the user's last sign-in.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Stores user-specific profile information, including dosha, guna, and preferences.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 UserProfile)"
+        },
+        "vata": {
+          "type": "number",
+          "description": "Vata dosha percentage."
+        },
+        "pitta": {
+          "type": "number",
+          "description": "Pitta dosha percentage."
+        },
+        "kapha": {
+          "type": "number",
+          "description": "Kapha dosha percentage."
+        },
+        "sattva": {
+          "type": "number",
+          "description": "Sattva guna level."
+        },
+        "rajas": {
+          "type": "number",
+          "description": "Rajas guna level."
+        },
+        "tamas": {
+          "type": "number",
+          "description": "Tamas guna level."
+        },
+        "sankalpa": {
+          "type": "string",
+          "description": "User's sankalpa (intention)."
+        },
+        "preferredGuidanceStyles": {
+          "type": "array",
+          "description": "Array of preferred guidance styles (e.g., Vedantic, Yogic Psychology).",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId"
+      ]
+    },
+    "DiagnosticSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DiagnosticSession",
+      "type": "object",
+      "description": "Stores data related to a diagnostic session, including voice recording analysis results.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the diagnostic session."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N DiagnosticSession)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the diagnostic session was created.",
+          "format": "date-time"
+        },
+        "voiceRecordingURL": {
+          "type": "string",
+          "description": "URL of the voice recording used for the diagnostic session.",
+          "format": "uri"
+        },
+        "doshaImbalance": {
+          "type": "string",
+          "description": "Textual description of the dosha imbalance identified."
+        },
+        "vata": {
+          "type": "number",
+          "description": "Vata dosha level at the time of recording."
+        },
+        "pitta": {
+          "type": "number",
+          "description": "Pitta dosha level at the time of recording."
+        },
+        "kapha": {
+          "type": "number",
+          "description": "Kapha dosha level at the time of recording."
+        },
+        "gunaStatus": {
+          "type": "string",
+          "description": "Textual description of the guna status (Sattva, Rajas, Tamas)."
+        },
+        "sattva": {
+          "type": "number",
+          "description": "Sattva guna level at the time of recording."
+        },
+        "rajas": {
+          "type": "number",
+          "description": "Rajas guna level at the time of recording."
+        },
+        "tamas": {
+          "type": "number",
+          "description": "Tamas guna level at the time of recording."
+        },
+        "yogicMindAnalysis": {
+          "type": "string",
+          "description": "Analysis of the user's mind from a Yogic perspective."
+        },
+        "ayurvedicRecommendations": {
+          "type": "string",
+          "description": "Ayurvedic recommendations based on the diagnostic session."
+        },
+        "vedantaPerspective": {
+          "type": "string",
+          "description": "Vedanta perspective/insight derived from the session."
+        },
+        "finalRitualId": {
+          "type": "string",
+          "description": "Reference to Ritual. (Relationship: Ritual 1:1 DiagnosticSession)"
+        },
+        "reflectionNote": {
+          "type": "string",
+          "description": "User's reflection on the session"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "timestamp",
+        "voiceRecordingURL"
+      ]
+    },
+    "Ritual": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Ritual",
+      "type": "object",
+      "description": "Represents a ritual in the BrahmaSetu application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ritual."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the ritual."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the ritual."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Duration of the ritual in minutes."
+        },
+        "dosha": {
+          "type": "string",
+          "description": "Dosha associated with the ritual (e.g., Vata, Pitta, Kapha)."
+        },
+        "guna": {
+          "type": "string",
+          "description": "Guna associated with the ritual (e.g., Sattva, Rajas, Tamas)."
+        },
+        "steps": {
+          "type": "array",
+          "description": "Array of ritual steps.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "audioURL": {
+          "type": "string",
+          "description": "URL of the audio guide for the ritual.",
+          "format": "uri"
+        },
+        "iksSourceIds": {
+          "type": "array",
+          "description": "References to IKSSources. (Relationship: IKSSource N:N Ritual)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "duration"
+      ]
+    },
+    "IKSSource": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IKSSource",
+      "type": "object",
+      "description": "Represents a source of Indian Knowledge Systems (IKS) content.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the IKS source."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the IKS source (e.g., book title, article title)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the IKS source (e.g., Ayurveda, Yoga Sutras, Vedanta)."
+        },
+        "sanskritText": {
+          "type": "string",
+          "description": "Original Sanskrit text (if applicable)."
+        },
+        "translation": {
+          "type": "string",
+          "description": "Translation of the Sanskrit text."
+        },
+        "commentary": {
+          "type": "string",
+          "description": "Commentary/explanation of the IKS source."
+        },
+        "audioURL": {
+          "type": "string",
+          "description": "URL of the audio reading of the IKS source.",
+          "format": "uri"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Array of tags associated with the IKS source.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "category"
+      ]
+    },
+    "SavedRitual": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SavedRitual",
+      "type": "object",
+      "description": "Represents a ritual saved by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the saved ritual."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N SavedRitual)"
+        },
+        "ritualId": {
+          "type": "string",
+          "description": "Reference to Ritual. (Relationship: Ritual 1:N SavedRitual)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the ritual was saved.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "ritualId",
+        "timestamp"
+      ]
+    },
+    "Sentiment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Sentiment",
+      "type": "object",
+      "description": "Represent a sentiment analysis.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the sentiment."
+        },
+        "diagnosticSessionId": {
+          "type": "string",
+          "description": "Reference to DiagnosticSession. (Relationship: DiagnosticSession 1:N Sentiment)"
+        },
+        "score": {
+          "type": "number",
+          "description": "Sentiment score of a particular diary entry."
+        }
+      },
+      "required": [
+        "id",
+        "diagnosticSessionId",
+        "score"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user account information. Path-based ownership for private data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/userProfiles/{userProfileId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile data. Path-based ownership for private data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "userProfileId",
+              "description": "The unique identifier of the user profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/diagnosticSessions/{diagnosticSessionId}",
+        "definition": {
+          "entityName": "DiagnosticSession",
+          "schema": {
+            "$ref": "#/backend/entities/DiagnosticSession"
+          },
+          "description": "Stores diagnostic session data. Path-based ownership for private data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "diagnosticSessionId",
+              "description": "The unique identifier of the diagnostic session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/rituals/{ritualId}",
+        "definition": {
+          "entityName": "Ritual",
+          "schema": {
+            "$ref": "#/backend/entities/Ritual"
+          },
+          "description": "Stores ritual data. Global access, but consider adding metadata for filtering by dosha/guna for better QAPs.",
+          "params": [
+            {
+              "name": "ritualId",
+              "description": "The unique identifier of the ritual."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/iksSources/{iksSourceId}",
+        "definition": {
+          "entityName": "IKSSource",
+          "schema": {
+            "$ref": "#/backend/entities/IKSSource"
+          },
+          "description": "Stores IKS source data. Global access, consider adding metadata for filtering by category.",
+          "params": [
+            {
+              "name": "iksSourceId",
+              "description": "The unique identifier of the IKS source."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/savedRituals/{savedRitualId}",
+        "definition": {
+          "entityName": "SavedRitual",
+          "schema": {
+            "$ref": "#/backend/entities/SavedRitual"
+          },
+          "description": "Stores saved ritual data. Path-based ownership for private data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "savedRitualId",
+              "description": "The unique identifier of the saved ritual."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/diagnosticSessions/{diagnosticSessionId}/sentiments/{sentimentId}",
+        "definition": {
+          "entityName": "Sentiment",
+          "schema": {
+            "$ref": "#/backend/entities/Sentiment"
+          },
+          "description": "Stores sentiment analysis data.  This is nested under diagnostic sessions.  Rules should ensure the user has access to the parent diagnostic session.",
+          "params": [
+            {
+              "name": "diagnosticSessionId",
+              "description": "The unique identifier of the diagnostic session."
+            },
+            {
+              "name": "sentimentId",
+              "description": "The unique identifier of the sentiment analysis."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). It leverages denormalization to avoid hierarchical authorization dependencies and supports robust list operations through structural segregation and membership models.\n\n1.  **Authorization Independence:** This is achieved primarily through denormalization. For instance, if access to `DiagnosticSession` or `SavedRitual` documents depends on user attributes, the relevant user attributes are copied into these documents.  This avoids the need for `get()` calls in security rules, which are detrimental to atomic operations.\n2.  **Clarity of Intent:** The structure clearly separates user-owned data (using path-based ownership) from shared or global data, making the intent of security rules more explicit. The use of standardized naming conventions (e.g., `userId`) and explicit state modeling (`status` fields where applicable) further enhances clarity.\n3.  **DBAC (Database-Based Access Control):**  All authorization relies on `request.auth.uid` and roles stored within the database.  No custom claims are used.  While not explicitly used in this data structure, global roles can be implemented with existence checks in dedicated collections like `/roles_admin/{uid}`.\n4.  **QAPs (Rules are not Filters):** The structure supports secure `list` operations by ensuring that each collection contains documents with homogeneous security requirements. Path-based ownership (`/users/{userId}/diagnosticSessions/{diagnosticSessionId}`) and membership maps (if collaborative features were present) enable secure filtering based on `request.auth.uid`.\n\nIn summary, the data structure prioritizes security and simplicity by denormalizing authorization data, segregating data based on access needs, using consistent access modeling patterns, and enforcing data clarity through explicit state modeling and predictable schemas. This approach minimizes complexity in security rules and enhances the overall maintainability and scalability of the application."
+  }
+}

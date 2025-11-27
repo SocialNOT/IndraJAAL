@@ -1,0 +1,226 @@
+rules_version = '2';
+
+/**
+ * @name BrahmaSetu Firestore Security Rules
+ * @author AI Architect
+ *
+ * @description
+ * This ruleset enforces a strict user-ownership model combined with public, read-only
+ * collections for shared content. It is designed for security and scalability, ensuring
+ * that users can only access and manage their own private data, while allowing global
+
+ * access to non-sensitive information like rituals and knowledge sources.
+ *
+ * Core Philosophy:
+ * The security model is centered on the authenticated user. All sensitive or personal
+ * user data is stored in subcollections under a document uniquely identified by the
+ * user's UID (`/users/{userId}`). This path-based security ensures that access control
+ * is simple, performant, and cannot be accidentally bypassed.
+ *
+ * Data Structure:
+ * - /users/{userId}/...: This is the primary data path for all user-specific information,
+ *   including profiles, diagnostic sessions, and saved content. All rules for these paths
+ *   are anchored to the `{userId}` wildcard, granting access only to the matching
+ *   authenticated user.
+ * - /rituals/{ritualId}: A top-level collection for global ritual data. This data is
+ *   publicly readable by all clients.
+ * - /iksSources/{iksSourceId}: A top-level collection for Indian Knowledge Systems content.
+ *   This data is also publicly readable by all clients.
+ *
+ * Key Security Decisions:
+ * - Strict Ownership: A user can only read or write documents within their own
+ *   `/users/{userId}` data tree.
+ * - No User Listing: To protect user privacy, it is not possible to list all documents
+ *   in the top-level `/users` collection.
+ * - Read-Only Public Data: The `/rituals` and `/iksSources` collections are configured
+ *   to be read-only for all clients. Write operations are disabled because the
+ *   underlying data models lack an 'ownerId' field, making it impossible to
+ *   securely determine who has permission to modify them. This is a safe default.
+ * - Path Integrity: For all user-owned subcollections, rules enforce that any internal
+ *   `userId` field on a document must match the `userId` from the document path. This
+ *   prevents data from being associated with the wrong user.
+ * - No Deletes on User Root: Users are prevented from deleting their root user document
+ *   (`/users/{userId}`) to avoid orphaned data and complex cleanup logic.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the foundation of the ownership model.
+     * @param userId The UID of the document owner.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Checks if the document being accessed already exists.
+     * Crucial for securing update and delete operations.
+     */
+    function isExistingDoc() {
+        return resource != null;
+    }
+
+    /**
+     * Validates that the user is the owner and the document already exists.
+     * Used for safe update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDoc();
+    }
+
+    /**
+     * Validates that an incoming document's ownership field (`userId`) matches
+     * the authenticated user's UID. Used on create.
+     */
+    function isCreatingOwnData(userId) {
+      return isOwner(userId) && request.resource.data.userId == userId;
+    }
+
+    /**
+     * Validates that the specified field on a document is immutable.
+     * Prevents re-assigning ownership or changing critical relational keys.
+     */
+    function isOwnerFieldImmutable(fieldName) {
+      return request.resource.data[fieldName] == resource.data[fieldName];
+    }
+    
+    // -------------------------------------------------------------------------
+    // User Data Collections
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Manages a user's root document. Users can create their own
+     * record upon signup and update it, but cannot delete it or view other users' records.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own user document (request.auth.uid == userId).
+     * @deny  (list) Any user trying to list all documents in the /users collection.
+     * @principle Restricts access to a user's own data tree and enforces self-creation.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && isOwnerFieldImmutable('id');
+      allow delete: if false;
+
+      /**
+       * @description Manages a user's private profile. Only the owner can
+       * create, read, update, or delete their own profile.
+       * @path /users/{userId}/userProfiles/{userProfileId}
+       * @allow (create) The owner of the data tree creating a new profile document.
+       * @deny  (get) An authenticated user trying to read another user's profile.
+       * @principle Enforces strict document ownership within a user's data tree.
+       */
+      match /userProfiles/{userProfileId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnData(userId);
+        allow update: if isExistingOwner(userId) && isOwnerFieldImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Manages a user's private diagnostic sessions. Only the owner
+       * can manage their session data.
+       * @path /users/{userId}/diagnosticSessions/{diagnosticSessionId}
+       * @allow (list) The user listing their own past diagnostic sessions.
+       * @deny  (update) Another user trying to modify a user's session data.
+       * @principle Enforces strict document ownership within a user's data tree.
+       */
+      match /diagnosticSessions/{diagnosticSessionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnData(userId);
+        allow update: if isExistingOwner(userId) && isOwnerFieldImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Manages sentiment data nested under a diagnostic session.
+         * Access is granted if the user owns the parent session.
+         * NOTE: The original schema defined this path as /diagnosticSessions/{diagnosticSessionId}/sentiments/{sentimentId},
+         * which is insecure and inefficient as it's detached from the user ownership path.
+         * This rule assumes the path has been corrected to nest under the user for proper security.
+         * @path /users/{userId}/diagnosticSessions/{diagnosticSessionId}/sentiments/{sentimentId}
+         * @allow (create) The user creating a sentiment analysis for their own session.
+         * @deny  (get) Any other user trying to read this sentiment data.
+         * @principle Enforces inherited ownership from a parent document's path.
+         */
+        match /sentiments/{sentimentId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.diagnosticSessionId == diagnosticSessionId;
+          allow update: if isExistingOwner(userId) && isOwnerFieldImmutable('diagnosticSessionId');
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Manages a user's list of saved rituals. This acts as a
+       * private "favorites" list for each user.
+       * @path /users/{userId}/savedRituals/{savedRitualId}
+       * @allow (delete) The user removing a ritual from their saved list.
+       * @deny  (create) A user trying to save a ritual on behalf of another user.
+       * @principle Enforces strict document ownership for user-specific relational data.
+       */
+      match /savedRituals/{savedRitualId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnData(userId);
+        allow update: if isExistingOwner(userId) && isOwnerFieldImmutable('userId');
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+    
+    // -------------------------------------------------------------------------
+    // Public Read-Only Collections
+    // -------------------------------------------------------------------------
+    
+    /**
+     * @description Stores global ritual data. This data is public for any client
+     * to read, but is not modifiable from the client-side to protect its integrity.
+     * @path /rituals/{ritualId}
+     * @allow (get, list) Any user, signed in or not, reading ritual data.
+     * @deny  (create, update, delete) Any client trying to modify the global ritual list.
+     * @principle Provides public read access to non-sensitive data while locking down writes.
+     */
+    match /rituals/{ritualId} {
+      allow get: if true;
+      allow list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'Ritual' entity is missing an 'ownerId' or 'authorId' field.
+      allow create: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+
+    /**
+     * @description Stores global Indian Knowledge Systems (IKS) source data.
+     * This data is public for any client to read, but is not modifiable from
+     * the client-side to protect its integrity.
+     * @path /iksSources/{iksSourceId}
+     * @allow (get, list) Any user, signed in or not, reading IKS source data.
+     * @deny  (create, update, delete) Any client trying to modify the IKS sources.
+     * @principle Provides public read access to non-sensitive data while locking down writes.
+     */
+    match /iksSources/{iksSourceId} {
+      allow get: if true;
+      allow list: if true;
+      // CRITICAL: Cannot implement owner-only writes. The 'IKSSource' entity is missing an 'ownerId' or 'authorId' field.
+      allow create: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+  }
+}
