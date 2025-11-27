@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
@@ -9,15 +9,16 @@ import { ModuleHeader } from "@/components/layout/ModuleHeader";
 import { ModuleTabs, TabDef } from "@/components/layout/ModuleTabs";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { AnimatePresence, motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
-import { ArrowLeft, BookOpen, BrainCircuit, Loader, Languages, Copy, Download, RefreshCw, Settings, User, MessageSquare } from "lucide-react";
+import { ArrowLeft, BookOpen, BrainCircuit, Loader, Languages, Copy, Download, RefreshCw, Settings, User, MessageSquare, Send, CornerDownLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BookSummaryOutput } from "@/ai/flows/book-summary-generation";
-import { generateBookSummaryAction, translateTextAction, type TranslateTextInput, type TranslateTextOutput } from "@/app/actions";
+import { generateBookSummaryAction, translateTextAction, type TranslateTextInput, type TranslateTextOutput, getUniversalGuideResponseAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import {
   DropdownMenu,
@@ -27,6 +28,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { categoryToModuleMap, type BookCategory } from "@/lib/data/module-mapping";
+import ReactMarkdown from 'react-markdown';
 
 
 const tabs: TabDef[] = [
@@ -47,13 +49,24 @@ const paths = [
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState("explore");
   const [activeTopics, setActiveTopics] = useState<string[]>([]);
+  const [activeChatTopic, setActiveChatTopic] = useState<string | null>(null);
+
 
   const addTopic = (topic: string) => {
     if (!activeTopics.includes(topic)) {
-      setActiveTopics(prev => [...prev, topic]);
+      setActiveTopics(prev => [topic, ...prev]);
     }
+    setActiveChatTopic(topic);
     setActiveTab("universe");
   };
+
+  const selectChat = (topic: string) => {
+    setActiveChatTopic(topic);
+  }
+
+  const exitChat = () => {
+    setActiveChatTopic(null);
+  }
 
   return (
     <ModuleScreen
@@ -62,8 +75,8 @@ export default function HomePage() {
         <div className="flex items-center justify-between w-full">
             <ModuleHeader
               icon={<span>🕉️</span>}
-              title="IndraJAAL"
-              subtitle="Your mentor for navigating ancient wisdom."
+              title={activeChatTopic ? `Chat: ${activeChatTopic}` : "IndraJAAL"}
+              subtitle={activeChatTopic ? "Continuing your journey..." : "Your mentor for navigating ancient wisdom."}
             />
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -92,7 +105,16 @@ export default function HomePage() {
         </div>
       }
       tabs={<ModuleTabs tabs={tabs} value={activeTab} onChange={setActiveTab} />}
-      content={<HomeContent tab={activeTab} activeTopics={activeTopics} addTopic={addTopic} />}
+      content={
+        <HomeContent 
+            tab={activeTab} 
+            activeTopics={activeTopics} 
+            addTopic={addTopic}
+            activeChatTopic={activeChatTopic}
+            selectChat={selectChat}
+            exitChat={exitChat}
+        />
+      }
     />
   );
 }
@@ -101,23 +123,42 @@ type HomeContentProps = {
   tab: string;
   activeTopics: string[];
   addTopic: (topic: string) => void;
+  activeChatTopic: string | null;
+  selectChat: (topic: string) => void;
+  exitChat: () => void;
 };
 
 
-function HomeContent({ tab, activeTopics, addTopic }: HomeContentProps) {
+function HomeContent({ tab, activeTopics, addTopic, activeChatTopic, selectChat, exitChat }: HomeContentProps) {
+  
+  const CurrentView = () => {
+    if (tab === "universe" && activeChatTopic) {
+        return <ChatView topic={activeChatTopic} onExit={exitChat} />
+    }
+
+    switch(tab) {
+        case "paths":
+            return <PathsTab />;
+        case "universe":
+            return <UniverseTab topics={activeTopics} onSelectChat={selectChat} />;
+        case "begin":
+            return <BeginTab />;
+        case "explore":
+        default:
+            return <ExploreTab onContinueReading={addTopic} />;
+    }
+  }
+
   return (
     <AnimatePresence mode="wait">
       <motion.div
-        key={tab}
+        key={activeChatTopic ? `chat-${activeChatTopic}` : tab}
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -15 }}
         transition={{ duration: 0.25 }}
       >
-        {tab === "paths" && <PathsTab />}
-        {tab === "universe" && <UniverseTab topics={activeTopics} />}
-        {tab === "begin" && <BeginTab />}
-        {tab === "explore" && <ExploreTab onContinueReading={addTopic} />}
+        <CurrentView />
       </motion.div>
     </AnimatePresence>
   );
@@ -219,6 +260,7 @@ function BookshelfItem({ book, isExpanded, onToggle, onContinueReading }: { book
     const [isLoading, setIsLoading] = useState(false);
     const [isTranslating, setIsTranslating] = useState(false);
     const { toast } = useToast();
+    const router = useRouter();
 
     const getSummary = useCallback(async (forceRegenerate = false) => {
         if (summary && !forceRegenerate) return;
@@ -381,7 +423,7 @@ function PathsTab() {
   );
 }
 
-function UniverseTab({ topics }: { topics: string[] }) {
+function UniverseTab({ topics, onSelectChat }: { topics: string[], onSelectChat: (topic: string) => void }) {
     if (topics.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center h-64 text-center">
@@ -403,6 +445,7 @@ function UniverseTab({ topics }: { topics: string[] }) {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
+                    onClick={() => onSelectChat(topic)}
                 >
                     <Card className="p-4 hover:bg-muted/50 transition-colors cursor-pointer">
                         <h3 className="font-semibold text-sm">{topic}</h3>
@@ -410,6 +453,99 @@ function UniverseTab({ topics }: { topics: string[] }) {
                     </Card>
                 </motion.div>
             ))}
+        </div>
+    );
+}
+
+type Message = {
+    role: 'user' | 'model';
+    content: string;
+};
+
+function ChatView({ topic, onExit }: { topic: string; onExit: () => void; }) {
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [input, setInput] = useState('');
+    const [isLoading, setIsLoading] = useState(true);
+    const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+    const callAI = useCallback(async (query: string, existingMessages: Message[]) => {
+        setIsLoading(true);
+        const newMessages: Message[] = [...existingMessages, { role: 'user', content: query }];
+        setMessages(newMessages);
+
+        try {
+            const result = await getUniversalGuideResponseAction({ query });
+            setMessages(prev => [...prev, { role: 'model', content: result.response }]);
+        } catch (error) {
+            setMessages(prev => [...prev, { role: 'model', content: "Sorry, I encountered an error. Please try again." }]);
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+    
+    useEffect(() => {
+      // Auto-scroll to bottom
+      if (scrollAreaRef.current) {
+        scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+      }
+    }, [messages]);
+
+    useEffect(() => {
+        // Initial message from AI
+        const initialQuery = `Tell me more about ${topic}.`;
+        callAI(initialQuery, []);
+    }, [topic, callAI]);
+
+    const handleSend = () => {
+        if (input.trim()) {
+            callAI(input, messages);
+            setInput('');
+        }
+    };
+
+    return (
+        <div className="h-full flex flex-col">
+            <Button variant="ghost" onClick={onExit} className="mb-2 self-start">
+                <ArrowLeft className="mr-2" /> Back to Universe
+            </Button>
+            
+            <div ref={scrollAreaRef} className="flex-1 overflow-y-auto space-y-4 pr-2 -mr-2">
+                {messages.map((msg, index) => (
+                    <div key={index} className={cn("flex items-start gap-3", msg.role === 'user' ? 'justify-end' : '')}>
+                        {msg.role === 'model' && <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm font-bold">🕉️</div>}
+                        <div className={cn(
+                            "p-3 rounded-lg max-w-sm prose prose-sm",
+                            msg.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'
+                        )}>
+                            <ReactMarkdown>{msg.content}</ReactMarkdown>
+                        </div>
+                    </div>
+                ))}
+                {isLoading && (
+                     <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm font-bold">🕉️</div>
+                        <div className="p-3 rounded-lg bg-muted">
+                            <Loader className="animate-spin text-muted-foreground h-5 w-5" />
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <div className="mt-4 flex items-center gap-2">
+                <Input 
+                    value={input} 
+                    onChange={e => setInput(e.target.value)}
+                    placeholder="Ask a follow-up question..."
+                    onKeyDown={e => e.key === 'Enter' && handleSend()}
+                    disabled={isLoading}
+                />
+                <Button onClick={handleSend} disabled={isLoading}>
+                    <Send />
+                </Button>
+            </div>
+             <p className="text-xs text-muted-foreground mt-2 text-center">
+               IndraJAAL may provide inaccurate information.
+            </p>
         </div>
     );
 }
@@ -461,5 +597,7 @@ function BeginTab() {
     </div>
   );
 }
+
+    
 
     

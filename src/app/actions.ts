@@ -1,3 +1,4 @@
+
 'use server';
 
 import { analyzeVoice, type VoiceDiagnosticOutput } from '@/ai/flows/voice-diagnostic-analysis';
@@ -125,3 +126,6 @@ export async function translateTextAction(input: TranslateTextInput): Promise<Tr
         throw new Error('Failed to translate text. Please try again.');
     }
 }
+
+
+    
