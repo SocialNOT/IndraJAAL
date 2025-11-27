@@ -198,12 +198,15 @@ function ExploreTab() {
 
 function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded: boolean, onToggle: () => void }) {
     const [summary, setSummary] = useState<BookSummaryOutput | null>(null);
+    const [translatedSummary, setTranslatedSummary] = useState<BookSummaryOutput | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [isTranslating, setIsTranslating] = useState(false);
     const { toast } = useToast();
 
-    const getSummary = useCallback(async () => {
-        if (summary) return; // Don't re-fetch if already loaded
+    const getSummary = useCallback(async (forceRegenerate = false) => {
+        if (summary && !forceRegenerate) return;
         setIsLoading(true);
+        setTranslatedSummary(null);
         try {
             const result = await generateBookSummaryAction({ title: book.title, author: book.author });
             setSummary(result);
@@ -219,6 +222,35 @@ function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded:
             getSummary();
         }
     }, [isExpanded, getSummary]);
+
+    const handleCopy = () => {
+        const textToCopy = summary ? `${summary.summary}\n\nKey Findings:\n${summary.keyFindings.join('\n')}` : '';
+        navigator.clipboard.writeText(textToCopy);
+        toast({ title: "Copied", description: "Summary copied to clipboard." });
+    }
+
+    const handleTranslate = async (language: string) => {
+        if (!summary) return;
+        setIsTranslating(true);
+        try {
+            const [translatedSummaryText, ...translatedFindings] = await Promise.all([
+                translateTextAction({ textToTranslate: summary.summary, targetLanguage: language }),
+                ...summary.keyFindings.map(finding => translateTextAction({ textToTranslate: finding, targetLanguage: language }))
+            ]);
+
+            setTranslatedSummary({
+                summary: translatedSummaryText.translatedText,
+                keyFindings: translatedFindings.map(f => f.translatedText),
+            });
+
+        } catch (error) {
+             toast({ variant: "destructive", title: "Translation Error", description: "Could not translate the summary." });
+        } finally {
+            setIsTranslating(false);
+        }
+    }
+    
+    const displaySummary = translatedSummary || summary;
 
     return (
         <Card className="p-3 bg-muted/30 hover:bg-muted/60 transition-colors overflow-hidden">
@@ -244,24 +276,51 @@ function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded:
                         transition={{ duration: 0.4, ease: [0.04, 0.62, 0.23, 0.98] }}
                         className="overflow-hidden"
                     >
-                        {isLoading ? (
+                        {isLoading || isTranslating ? (
                             <div className="flex items-center justify-center space-x-2 py-4">
                                <Loader className="animate-spin text-primary h-4 w-4" />
-                               <p className="text-muted-foreground text-xs">IndraJAAL is reading...</p>
+                               <p className="text-muted-foreground text-xs">
+                                 {isTranslating ? 'Translating...' : 'IndraJAAL is reading...'}
+                               </p>
                             </div>
-                        ) : summary ? (
+                        ) : displaySummary ? (
                             <div className="space-y-3 pt-2 text-xs text-muted-foreground">
                                 <div>
                                     <h4 className="font-semibold text-foreground mb-1">Summary</h4>
-                                    <p>{summary.summary}</p>
+                                    <p>{displaySummary.summary}</p>
                                 </div>
                                 <div>
                                     <h4 className="font-semibold text-foreground mb-1">Key Findings</h4>
                                     <ul className="list-disc list-inside space-y-1">
-                                        {summary.keyFindings.map((finding, index) => (
+                                        {displaySummary.keyFindings.map((finding, index) => (
                                             <li key={index}>{finding}</li>
                                         ))}
                                     </ul>
+                                </div>
+                                <div className="flex items-center gap-2 border-t pt-2 mt-2">
+                                     <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-7 w-7">
+                                                <Languages className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent>
+                                            <DropdownMenuItem onSelect={() => handleTranslate('Hindi')}>Hindi</DropdownMenuItem>
+                                            <DropdownMenuItem onSelect={() => handleTranslate('Bengali')}>Bengali</DropdownMenuItem>
+                                            <DropdownMenuItem onSelect={() => handleTranslate('Tamil')}>Tamil</DropdownMenuItem>
+                                            <DropdownMenuSeparator/>
+                                            <DropdownMenuItem onSelect={() => setTranslatedSummary(null)}>Show Original</DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleCopy}>
+                                        <Copy className="h-4 w-4" />
+                                    </Button>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => getSummary(true)}>
+                                        <RefreshCw className="h-4 w-4" />
+                                    </Button>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast({title: "Coming Soon", description: "Full text download will be available soon."})}>
+                                        <Download className="h-4 w-4" />
+                                    </Button>
                                 </div>
                             </div>
                         ) : (
