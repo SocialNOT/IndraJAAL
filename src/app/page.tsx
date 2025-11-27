@@ -231,7 +231,6 @@ function BookshelfView({ category, books, onSelectBook, onBack }: { category: st
                 </h3>
               </div>
             </div>
-
             <div className="text-center mt-2">
               <p className="text-xs text-muted-foreground font-medium truncate">{book.author || 'Ancient Seers'}</p>
               <p className="text-xs text-primary font-semibold group-hover:underline">Read Now</p>
