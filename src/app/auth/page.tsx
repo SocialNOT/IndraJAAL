@@ -1,57 +1,165 @@
-"use client";
+'use client';
 
-import Link from 'next/link';
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { Logo } from "@/components/Logo";
-import { Mail, Phone } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useForm, type SubmitHandler } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useAuth, useUser, initiateEmailSignUp, initiateEmailSignIn, initiateAnonymousSignIn } from '@/firebase';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
+import { Logo } from '@/components/Logo';
+import { Mail, User as UserIcon } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+
+const authSchema = z.object({
+  email: z.string().email('Please enter a valid email address.'),
+  password: z.string().min(6, 'Password must be at least 6 characters long.'),
+});
+
+type AuthFormValues = z.infer<typeof authSchema>;
+
+type AuthMode = 'login' | 'signup';
 
 export default function AuthPage() {
+  const [mode, setMode] = useState<AuthMode>('login');
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
-  const handleContinue = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    router.push('/home');
+  const form = useForm<AuthFormValues>({
+    resolver: zodResolver(authSchema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.replace('/'); // Redirect to home if user is logged in
+    }
+  }, [user, isUserLoading, router]);
+
+  const onSubmit: SubmitHandler<AuthFormValues> = async (data) => {
+    try {
+      if (mode === 'login') {
+        await initiateEmailSignIn(auth, data.email, data.password);
+        toast({ title: 'Welcome back!' });
+      } else {
+        await initiateEmailSignUp(auth, data.email, data.password);
+        toast({ title: 'Account created!', description: "Welcome to IndraJAAL." });
+      }
+      // The onAuthStateChanged listener in the provider will handle redirection
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Failed',
+        description: error.message || 'An unexpected error occurred.',
+      });
+    }
   };
 
+  const handleAnonymousSignIn = async () => {
+    try {
+        await initiateAnonymousSignIn(auth);
+        toast({ title: 'Welcome, Guest!', description: 'Your session is temporary.' });
+    } catch (error: any) {
+         toast({
+            variant: 'destructive',
+            title: 'Guest Sign-In Failed',
+            description: error.message || 'An unexpected error occurred.',
+        });
+    }
+  }
+
+  if (isUserLoading || user) {
+    return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <Logo className="h-16 w-16 animate-pulse text-primary" />
+        </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-6">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-6">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-10">
-          <Logo className="w-16 h-16 mx-auto mb-4 text-primary" />
-          <h1 className="text-3xl font-headline font-bold text-foreground">Welcome to IndraJAAL</h1>
-          <p className="text-muted-foreground mt-2">Begin your journey of transformation.</p>
+        <div className="mb-10 text-center">
+          <Logo className="mx-auto mb-4 h-16 w-16 text-primary" />
+          <h1 className="font-headline text-3xl font-bold text-foreground">Welcome to IndraJAAL</h1>
+          <p className="mt-2 text-muted-foreground">
+            {mode === 'login' ? 'Sign in to continue your journey.' : 'Create an account to begin.'}
+          </p>
         </div>
 
-        <div className="space-y-4">
-          <Button variant="outline" className="w-full justify-center h-12 text-base" onClick={handleContinue}>
-            <svg role="img" viewBox="0 0 24 24" className="w-5 h-5 mr-3"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.05 1.05-2.86 2.25-5.08 2.25-4.49 0-8.16-3.6-8.16-8.12s3.67-8.12 8.16-8.12c2.56 0 4.2.98 5.2 1.95l2.62-2.62C18.6.87 15.9 0 12.48 0 5.6 0 0 5.54 0 12.37s5.6 12.37 12.48 12.37c3.34 0 5.8-1.07 7.74-3.03 2-2 2.62-4.7 2.62-7.37v-.5H12.48z"></path></svg>
-            Continue with Google
-          </Button>
-          <Button variant="outline" className="w-full justify-center h-12 text-base" onClick={handleContinue}>
-            <Phone className="w-5 h-5 mr-3" />
-            Continue with Phone OTP
-          </Button>
-          <Button variant="outline" className="w-full justify-center h-12 text-base" onClick={handleContinue}>
-            <Mail className="w-5 h-5 mr-3" />
-            Continue with Email
-          </Button>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input placeholder="name@example.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Password</FormLabel>
+                  <FormControl>
+                    <Input type="password" placeholder="••••••••" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              {mode === 'login' ? 'Sign In' : 'Create Account'}
+            </Button>
+          </form>
+        </Form>
+        
+        <div className="mt-4 text-center text-sm">
+          {mode === 'login' ? (
+            <p>
+              No account?{' '}
+              <Button variant="link" className="p-0 h-auto" onClick={() => setMode('signup')}>
+                Sign up
+              </Button>
+            </p>
+          ) : (
+             <p>
+              Already have an account?{' '}
+              <Button variant="link" className="p-0 h-auto" onClick={() => setMode('login')}>
+                Log in
+              </Button>
+            </p>
+          )}
         </div>
 
-        <div className="flex items-center my-6">
-          <Checkbox id="terms" className="mr-2" />
-          <Label htmlFor="terms" className="text-sm text-muted-foreground">
-            I agree to the <Link href="#" className="underline text-foreground">Terms</Link> and <Link href="#" className="underline text-foreground">Privacy Policy</Link>.
-          </Label>
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background px-2 text-muted-foreground">Or</span>
+          </div>
         </div>
 
-        <div className="text-center">
-          <Link href="/home" className="text-sm text-muted-foreground hover:text-foreground underline">
-            Continue as Guest
-          </Link>
-        </div>
+        <Button variant="outline" className="w-full" onClick={handleAnonymousSignIn}>
+          <UserIcon className="mr-2 h-4 w-4" />
+          Continue as Guest
+        </Button>
       </div>
     </div>
   );
