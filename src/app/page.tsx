@@ -210,7 +210,7 @@ function BookshelfView({ category, books, onSelectBook, onBack }: { category: st
             className="cursor-pointer group"
             onClick={() => onSelectBook(book)}
           >
-            <div className="relative aspect-[3/4] p-4 flex items-end justify-center rounded-md bg-muted/50 border shadow-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
+            <div className="relative aspect-[3/4] p-4 flex items-center justify-center rounded-md bg-muted/50 border shadow-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
               <div
                 className="absolute inset-0 rounded-md bg-card/80 transition-colors duration-300 group-hover:bg-card"
                 style={{
@@ -226,8 +226,8 @@ function BookshelfView({ category, books, onSelectBook, onBack }: { category: st
                 }}
               />
               <div className="relative z-10 text-center">
-                <h3 className="text-xs font-semibold text-foreground break-words line-clamp-3 p-1">
-                  {book.title}
+                 <h3 className="text-sm font-semibold text-foreground break-words p-1">
+                    {book.title}
                 </h3>
               </div>
             </div>
@@ -483,3 +483,5 @@ function BeginTab() {
     </div>
   );
 }
+
+    
