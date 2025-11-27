@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'BrahmaSetu',
-  description: 'Ancient Indian Knowledge meets Modern AI',
+  title: 'IndraJAAL',
+  description: 'IndraJAAL - The Indian Knowledge System',
 };
 
 export default function RootLayout({

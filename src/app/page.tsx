@@ -16,7 +16,7 @@ import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
 import { ArrowLeft, BookOpen, BrainCircuit, Loader, Languages, Copy, Download, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BookSummaryOutput } from "@/ai/flows/book-summary-generation";
-import { generateBookSummaryAction, translateTextAction } from "@/app/actions";
+import { generateBookSummaryAction, translateTextAction, type TranslateTextInput, type TranslateTextOutput } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import {
   DropdownMenu,
@@ -50,7 +50,7 @@ export default function HomePage() {
       header={
         <ModuleHeader
           icon={<span>🕉️</span>}
-          title="BrahmaSetu"
+          title="IndraJAAL"
           subtitle="Your mentor for navigating ancient wisdom."
           level="Seeker"
         />

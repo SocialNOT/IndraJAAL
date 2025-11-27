@@ -21,7 +21,7 @@ export default function AuthPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-10">
           <Logo className="w-16 h-16 mx-auto mb-4 text-primary" />
-          <h1 className="text-3xl font-headline font-bold text-foreground">Welcome to BrahmaSetu</h1>
+          <h1 className="text-3xl font-headline font-bold text-foreground">Welcome to IndraJAAL</h1>
           <p className="text-muted-foreground mt-2">Begin your journey of transformation.</p>
         </div>
 
