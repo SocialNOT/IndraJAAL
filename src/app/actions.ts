@@ -10,7 +10,6 @@ import { getVrittiGuideResponse, type VrittiGuideInput, type VrittiGuideOutput }
 import { researchIksTopic, type IksResearchInput, type IksResearchOutput } from '@/ai/flows/iks-research-assistant';
 import { generateBookSummary, type BookSummaryInput, type BookSummaryOutput } from '@/ai/flows/book-summary-generation';
 import { translateText } from '@/ai/flows/translate-text';
-import { z } from 'zod';
 
 
 // A tiny, silent WAV file encoded as a data URI.
@@ -107,17 +106,14 @@ export async function generateBookSummaryAction(input: BookSummaryInput): Promis
     }
 }
 
+export type TranslateTextInput = {
+  textToTranslate: string;
+  targetLanguage: string;
+};
 
-export const TranslateTextInputSchema = z.object({
-  textToTranslate: z.string().describe('The text content to be translated.'),
-  targetLanguage: z.string().describe('The target language for translation (e.g., "Hindi", "Bengali", "Tamil").'),
-});
-export type TranslateTextInput = z.infer<typeof TranslateTextInputSchema>;
-
-export const TranslateTextOutputSchema = z.object({
-  translatedText: z.string().describe('The translated text.'),
-});
-export type TranslateTextOutput = z.infer<typeof TranslateTextOutputSchema>;
+export type TranslateTextOutput = {
+  translatedText: string;
+};
 
 
 export async function translateTextAction(input: TranslateTextInput): Promise<TranslateTextOutput> {
