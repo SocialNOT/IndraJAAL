@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
@@ -13,8 +13,11 @@ import { Label } from "@/components/ui/label";
 import { AnimatePresence, motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
-import { ArrowLeft, BookOpen, BrainCircuit } from "lucide-react";
+import { ArrowLeft, BookOpen, BrainCircuit, Loader } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { BookSummaryOutput } from "@/ai/flows/book-summary-generation";
+import { generateBookSummaryAction } from "@/app/actions";
+import { useToast } from "@/hooks/use-toast";
 
 
 const tabs: TabDef[] = [
@@ -208,6 +211,34 @@ function BookshelfView({ category, books, onSelectBook, onBack }: { category: st
 }
 
 function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
+    const [summary, setSummary] = useState<BookSummaryOutput | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        const getSummary = async () => {
+            setIsLoading(true);
+            try {
+                const result = await generateBookSummaryAction({ title: book.title, author: book.author });
+                setSummary(result);
+            } catch (error) {
+                console.error("Failed to get book summary:", error);
+                toast({
+                    variant: "destructive",
+                    title: "AI Error",
+                    description: "IndraJAAL was unable to generate a summary for this text.",
+                });
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        if (book) {
+            getSummary();
+        }
+    }, [book, toast]);
+
+
     return (
         <div className="space-y-4 pb-8">
             <Button variant="ghost" onClick={onBack} className="mb-2">
@@ -219,26 +250,39 @@ function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
                     <CardDescription>{book.category}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div>
-                        <h4 className="font-semibold text-sm mb-2">Summary</h4>
-                        <p className="text-muted-foreground text-sm">
-                            {book.description || "A foundational text within its tradition, containing timeless wisdom and insights. Full summary available via IndraJAAL."}
-                        </p>
-                    </div>
-                     <div>
-                        <h4 className="font-semibold text-sm mb-2">Key Findings</h4>
-                        <ul className="list-disc list-inside text-muted-foreground text-sm space-y-1">
-                            <li>Core philosophical concepts.</li>
-                            <li>Historical and cultural context.</li>
-                            <li>Practical and spiritual implications.</li>
-                        </ul>
-                    </div>
+                    {isLoading ? (
+                        <div className="flex flex-col items-center justify-center space-y-4 py-8">
+                           <Loader className="animate-spin text-primary" />
+                           <p className="text-muted-foreground text-sm">IndraJAAL is reading...</p>
+                        </div>
+                    ) : summary ? (
+                        <>
+                            <div>
+                                <h4 className="font-semibold text-sm mb-2">Summary</h4>
+                                <p className="text-muted-foreground text-sm">
+                                    {summary.summary}
+                                </p>
+                            </div>
+                             <div>
+                                <h4 className="font-semibold text-sm mb-2">Key Findings</h4>
+                                <ul className="list-disc list-inside text-muted-foreground text-sm space-y-1">
+                                    {summary.keyFindings.map((finding, index) => (
+                                        <li key={index}>{finding}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </>
+                    ) : (
+                         <div className="text-muted-foreground text-center py-8">
+                            Could not load summary.
+                         </div>
+                    )}
                 </CardContent>
                 <CardFooter className="flex flex-col gap-2">
-                   <Button className="w-full">
+                   <Button className="w-full" disabled={isLoading}>
                         <BrainCircuit className="mr-2" /> Read with IndraJAAL
                     </Button>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full" disabled={isLoading}>
                         <BookOpen className="mr-2" /> View Original Source
                     </Button>
                 </CardFooter>

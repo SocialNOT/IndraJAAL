@@ -8,6 +8,7 @@ import { getMantraGuideResponse, type MantraGuideInput, type MantraGuideOutput }
 import { getVijnanaGuideResponse, type VijnanaGuideInput, type VijnanaGuideOutput } from '@/ai/flows/vijnana-guide';
 import { getVrittiGuideResponse, type VrittiGuideInput, type VrittiGuideOutput } from '@/ai/flows/vritti-guide';
 import { researchIksTopic, type IksResearchInput, type IksResearchOutput } from '@/ai/flows/iks-research-assistant';
+import { generateBookSummary, type BookSummaryInput, type BookSummaryOutput } from '@/ai/flows/book-summary-generation';
 
 
 // A tiny, silent WAV file encoded as a data URI.
@@ -91,5 +92,15 @@ export async function researchIksTopicAction(input: IksResearchInput): Promise<I
     } catch (error) {
         console.error("Error in IKS research flow:", error);
         throw new Error('Failed to perform research. Please try again.');
+    }
+}
+
+export async function generateBookSummaryAction(input: BookSummaryInput): Promise<BookSummaryOutput> {
+    try {
+        const result = await generateBookSummary(input);
+        return result;
+    } catch (error) {
+        console.error("Error in book summary generation flow:", error);
+        throw new Error('Failed to generate book summary. Please try again.');
     }
 }
