@@ -34,7 +34,7 @@ export function ModuleTabs({ tabs, value, onChange }: Props) {
               key={tab.id}
               value={tab.id}
               data-value={tab.id}
-              className="relative text-xs sm:text-sm h-8"
+              className="relative z-10 text-xs sm:text-sm h-8"
             >
               {tab.label}
             </TabsTrigger>
