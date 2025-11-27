@@ -1,3 +1,4 @@
+
 "use client";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
@@ -26,7 +27,7 @@ export function ModuleTabs({ tabs, value, onChange }: Props) {
   }, [value, tabs.length]);
 
   return (
-    <Tabs value={value} onValueChange={onChange}>
+    <Tabs value={value} onValueChange={onChange} className="my-2">
       <div ref={listRef} className="relative">
         <TabsList className="grid w-full grid-flow-col auto-cols-[minmax(0,_1fr)] rounded-full bg-muted/60 p-1 h-auto">
           {tabs.map((tab) => (
@@ -50,3 +51,5 @@ export function ModuleTabs({ tabs, value, onChange }: Props) {
     </Tabs>
   );
 }
+
+    

@@ -200,7 +200,7 @@ function BookshelfView({ category, books, onSelectBook, onBack }: { category: st
         <ArrowLeft className="mr-2" /> Back to Categories
       </Button>
       <h2 className="text-xl font-headline font-bold text-foreground">{category}</h2>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {books.map((book, index) => (
           <motion.div
             key={book.title}
@@ -210,37 +210,71 @@ function BookshelfView({ category, books, onSelectBook, onBack }: { category: st
             className="cursor-pointer group"
             onClick={() => onSelectBook(book)}
           >
-            <div className="relative aspect-[3/4] p-4 flex items-center justify-center rounded-md bg-muted/50 border shadow-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
-              <div
-                className="absolute inset-0 rounded-md bg-card/80 transition-colors duration-300 group-hover:bg-card"
-                style={{
-                  clipPath: 'polygon(0 5%, 100% 0, 100% 95%, 0% 100%)',
-                  transform: 'rotate(-2deg)'
-                }}
-              />
-              <div
-                className="absolute inset-0 rounded-md bg-card/60 transition-colors duration-300 group-hover:bg-card/80"
-                style={{
-                  clipPath: 'polygon(0 3%, 100% 0, 100% 97%, 0% 100%)',
-                  transform: 'rotate(2deg)'
-                }}
-              />
-              <div className="relative z-10 text-center">
-                 <h3 className="text-sm font-semibold text-foreground break-words p-1">
-                    {book.title}
-                </h3>
-              </div>
-            </div>
-            <div className="text-center mt-2">
-              <p className="text-xs text-muted-foreground font-medium truncate">{book.author || 'Ancient Seers'}</p>
-              <p className="text-xs text-primary font-semibold group-hover:underline">Read Now</p>
-            </div>
+            <Card className="p-4 flex flex-col justify-between h-40 bg-muted/30 hover:bg-muted/60 transition-colors">
+                 <div>
+                    <p className="text-[10px] text-primary font-bold uppercase tracking-wider">{book.category}</p>
+                    <h3 className="text-md font-semibold text-foreground break-words">
+                        {book.title}
+                    </h3>
+                </div>
+                <div className="flex justify-between items-end">
+                    <p className="text-xs text-muted-foreground font-medium">{book.author || 'Ancient Seers'}</p>
+                    <p className="text-xs text-primary font-semibold group-hover:underline">Explore →</p>
+                </div>
+            </Card>
           </motion.div>
         ))}
       </div>
     </div>
   )
 }
+
+function AnimatedText({ text }: { text: string }) {
+  const words = text.split(" ");
+  const container = {
+    hidden: { opacity: 0 },
+    visible: (i = 1) => ({
+      opacity: 1,
+      transition: { staggerChildren: 0.03, delayChildren: 0.04 * i },
+    }),
+  };
+  const child = {
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "spring",
+        damping: 12,
+        stiffness: 100,
+      },
+    },
+    hidden: {
+      opacity: 0,
+      y: 20,
+      transition: {
+        type: "spring",
+        damping: 12,
+        stiffness: 100,
+      },
+    },
+  };
+
+  return (
+    <motion.div
+      className="flex flex-wrap"
+      variants={container}
+      initial="hidden"
+      animate="visible"
+    >
+      {words.map((word, index) => (
+        <motion.span variants={child} className="mr-1.5" key={index}>
+          {word}
+        </motion.span>
+      ))}
+    </motion.div>
+  );
+}
+
 
 const indianLanguages = [
     "Hindi", "Bengali", "Tamil", "Telugu", "Marathi", "Gujarati", "Kannada", "Malayalam", "Punjabi",
@@ -285,7 +319,7 @@ function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
 
     const handleDownload = () => {
         if (summary) {
-            const textToDownload = `Title: ${book.title}\nAuthor: ${book.author || 'Ancient Seers'}\n\nSummary:\n${summary.summary}\n\nKey Findings:\n- ${summary.keyFindings.join('\n- ')}`;
+            const textToDownload = `Title: ${book.title}\nAuthor: ${book.author || 'Ancient Seers'}\n\nSummary:\n- ${summary.summary}\n\nKey Findings:\n- ${summary.keyFindings.join('\n- ')}`;
             const blob = new Blob([textToDownload], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -335,7 +369,15 @@ function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
             </Button>
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline text-2xl">{book.title}</CardTitle>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.5 }}
+                    >
+                      <CardTitle className="font-headline text-2xl">
+                          <AnimatedText text={book.title} />
+                      </CardTitle>
+                    </motion.div>
                     <CardDescription>{book.category}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -345,7 +387,13 @@ function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
                            <p className="text-muted-foreground text-sm">IndraJAAL is reading...</p>
                         </div>
                     ) : summary ? (
-                        <>
+                        <AnimatePresence>
+                          <motion.div
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.5, delay: 0.2 }}
+                              className="space-y-4"
+                          >
                             <div>
                                 <h4 className="font-semibold text-sm mb-2">Summary</h4>
                                 <p className="text-muted-foreground text-sm">
@@ -385,7 +433,8 @@ function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
                                     <RefreshCw className={cn("w-4 h-4", (isLoading || isTranslating) && "animate-spin")} />
                                 </Button>
                             </div>
-                        </>
+                          </motion.div>
+                        </AnimatePresence>
                     ) : (
                          <div className="text-muted-foreground text-center py-8">
                             Could not load summary.
