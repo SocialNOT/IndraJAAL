@@ -6,14 +6,14 @@ import { useRouter } from "next/navigation";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
 import { ModuleTabs, TabDef } from "@/components/layout/ModuleTabs";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { AnimatePresence, motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen, BrainCircuit } from "lucide-react";
 
 
 const tabs: TabDef[] = [
@@ -70,30 +70,32 @@ function HomeContent({ tab }: { tab: string }) {
   );
 }
 
+type Book = typeof homeLibrary[0];
+
 function ExploreTab() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
 
   const books = selectedCategory
     ? homeLibrary.filter(book => book.category === selectedCategory)
     : [];
+  
+  const handleSelectBook = (book: Book) => {
+    setSelectedBook(book);
+  };
+
+  const handleBackToBookshelf = () => {
+    setSelectedBook(null);
+  }
+
+  const handleBackToCategories = () => {
+    setSelectedCategory(null);
+    setSelectedBook(null);
+  }
 
   return (
     <AnimatePresence mode="wait">
-      {selectedCategory ? (
-        <motion.div
-          key="bookshelf"
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -30 }}
-          transition={{ duration: 0.3 }}
-        >
-          <BookshelfView
-            category={selectedCategory}
-            books={books}
-            onBack={() => setSelectedCategory(null)}
-          />
-        </motion.div>
-      ) : (
+      {!selectedCategory ? (
         <motion.div
           key="grid"
           initial={{ opacity: 0, x: -30 }}
@@ -124,12 +126,37 @@ function ExploreTab() {
             );
           })}
         </motion.div>
+      ) : !selectedBook ? (
+        <motion.div
+          key="bookshelf"
+          initial={{ opacity: 0, x: 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -30 }}
+          transition={{ duration: 0.3 }}
+        >
+          <BookshelfView
+            category={selectedCategory}
+            books={books}
+            onSelectBook={handleSelectBook}
+            onBack={handleBackToCategories}
+          />
+        </motion.div>
+      ) : (
+         <motion.div
+          key="book-view"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.3 }}
+        >
+            <BookView book={selectedBook} onBack={handleBackToBookshelf} />
+        </motion.div>
       )}
     </AnimatePresence>
   );
 }
 
-function BookshelfView({ category, books, onBack }: { category: string; books: typeof homeLibrary, onBack: () => void }) {
+function BookshelfView({ category, books, onSelectBook, onBack }: { category: string; books: Book[], onSelectBook: (book: Book) => void; onBack: () => void }) {
   return (
     <div className="space-y-4">
        <Button variant="ghost" onClick={onBack} className="mb-2">
@@ -143,9 +170,10 @@ function BookshelfView({ category, books, onBack }: { category: string; books: t
             initial={{ opacity: 0, y: 20, rotateX: -10 }}
             animate={{ opacity: 1, y: 0, rotateX: 0 }}
             transition={{ delay: index * 0.07, type: "spring", stiffness: 300, damping: 25 }}
-            className="origin-bottom"
+            className="origin-bottom cursor-pointer"
+            onClick={() => onSelectBook(book)}
           >
-            <Card className="p-3 transition-colors hover:bg-muted/50 cursor-pointer">
+            <Card className="p-3 transition-colors hover:bg-muted/50">
               <h3 className="text-sm font-semibold">{book.title}</h3>
             </Card>
           </motion.div>
@@ -153,6 +181,46 @@ function BookshelfView({ category, books, onBack }: { category: string; books: t
       </div>
     </div>
   )
+}
+
+function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
+    return (
+        <div className="space-y-4 pb-8">
+            <Button variant="ghost" onClick={onBack} className="mb-2">
+                <ArrowLeft className="mr-2" /> Back to Bookshelf
+            </Button>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl">{book.title}</CardTitle>
+                    <CardDescription>{book.category}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div>
+                        <h4 className="font-semibold text-sm mb-2">Summary</h4>
+                        <p className="text-muted-foreground text-sm">
+                            {book.description || "A foundational text within its tradition, containing timeless wisdom and insights. Full summary available via IndraJAAL."}
+                        </p>
+                    </div>
+                     <div>
+                        <h4 className="font-semibold text-sm mb-2">Key Findings</h4>
+                        <ul className="list-disc list-inside text-muted-foreground text-sm space-y-1">
+                            <li>Core philosophical concepts.</li>
+                            <li>Historical and cultural context.</li>
+                            <li>Practical and spiritual implications.</li>
+                        </ul>
+                    </div>
+                </CardContent>
+                <CardFooter className="flex flex-col gap-2">
+                   <Button className="w-full">
+                        <BrainCircuit className="mr-2" /> Read with IndraJAAL
+                    </Button>
+                    <Button variant="outline" className="w-full">
+                        <BookOpen className="mr-2" /> View Original Source
+                    </Button>
+                </CardFooter>
+            </Card>
+        </div>
+    )
 }
 
 
