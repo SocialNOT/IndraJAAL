@@ -202,6 +202,7 @@ function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded:
     const [isLoading, setIsLoading] = useState(false);
     const [isTranslating, setIsTranslating] = useState(false);
     const { toast } = useToast();
+    const router = useRouter();
 
     const getSummary = useCallback(async (forceRegenerate = false) => {
         if (summary && !forceRegenerate) return;
@@ -250,6 +251,11 @@ function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded:
         }
     }
     
+    const handleContinueReading = () => {
+        sessionStorage.setItem('researchTopic', book.title);
+        router.push('/research');
+    };
+
     const displaySummary = translatedSummary || summary;
 
     return (
@@ -320,6 +326,10 @@ function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded:
                                     </Button>
                                     <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toast({title: "Coming Soon", description: "Full text download will be available soon."})}>
                                         <Download className="h-4 w-4" />
+                                    </Button>
+                                    <Button variant="default" size="sm" className="ml-auto h-7" onClick={handleContinueReading}>
+                                        <BookOpen className="mr-2 h-4 w-4" />
+                                        Continue Reading
                                     </Button>
                                 </div>
                             </div>
