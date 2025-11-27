@@ -9,6 +9,8 @@ import { getVijnanaGuideResponse, type VijnanaGuideInput, type VijnanaGuideOutpu
 import { getVrittiGuideResponse, type VrittiGuideInput, type VrittiGuideOutput } from '@/ai/flows/vritti-guide';
 import { researchIksTopic, type IksResearchInput, type IksResearchOutput } from '@/ai/flows/iks-research-assistant';
 import { generateBookSummary, type BookSummaryInput, type BookSummaryOutput } from '@/ai/flows/book-summary-generation';
+import { translateText } from '@/ai/flows/translate-text';
+import { z } from 'zod';
 
 
 // A tiny, silent WAV file encoded as a data URI.
@@ -102,5 +104,28 @@ export async function generateBookSummaryAction(input: BookSummaryInput): Promis
     } catch (error) {
         console.error("Error in book summary generation flow:", error);
         throw new Error('Failed to generate book summary. Please try again.');
+    }
+}
+
+
+export const TranslateTextInputSchema = z.object({
+  textToTranslate: z.string().describe('The text content to be translated.'),
+  targetLanguage: z.string().describe('The target language for translation (e.g., "Hindi", "Bengali", "Tamil").'),
+});
+export type TranslateTextInput = z.infer<typeof TranslateTextInputSchema>;
+
+export const TranslateTextOutputSchema = z.object({
+  translatedText: z.string().describe('The translated text.'),
+});
+export type TranslateTextOutput = z.infer<typeof TranslateTextOutputSchema>;
+
+
+export async function translateTextAction(input: TranslateTextInput): Promise<TranslateTextOutput> {
+    try {
+        const result = await translateText(input);
+        return result;
+    } catch (error) {
+        console.error("Error in translation flow:", error);
+        throw new Error('Failed to translate text. Please try again.');
     }
 }

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
@@ -16,8 +16,14 @@ import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
 import { ArrowLeft, BookOpen, BrainCircuit, Loader, Languages, Copy, Download, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BookSummaryOutput } from "@/ai/flows/book-summary-generation";
-import { generateBookSummaryAction } from "@/app/actions";
+import { generateBookSummaryAction, translateTextAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 
 const tabs: TabDef[] = [
@@ -210,33 +216,90 @@ function BookshelfView({ category, books, onSelectBook, onBack }: { category: st
   )
 }
 
+const indianLanguages = [
+    "Hindi", "Bengali", "Tamil", "Telugu", "Marathi", "Gujarati", "Kannada", "Malayalam", "Punjabi",
+];
+
 function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
     const [summary, setSummary] = useState<BookSummaryOutput | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isTranslating, setIsTranslating] = useState(false);
     const { toast } = useToast();
 
-    useEffect(() => {
-        const getSummary = async () => {
-            setIsLoading(true);
-            try {
-                const result = await generateBookSummaryAction({ title: book.title, author: book.author });
-                setSummary(result);
-            } catch (error) {
-                console.error("Failed to get book summary:", error);
-                toast({
-                    variant: "destructive",
-                    title: "AI Error",
-                    description: "IndraJAAL was unable to generate a summary for this text.",
-                });
-            } finally {
-                setIsLoading(false);
-            }
-        };
+    const getSummary = useCallback(async () => {
+        setIsLoading(true);
+        try {
+            const result = await generateBookSummaryAction({ title: book.title, author: book.author });
+            setSummary(result);
+        } catch (error) {
+            console.error("Failed to get book summary:", error);
+            toast({
+                variant: "destructive",
+                title: "AI Error",
+                description: "IndraJAAL was unable to generate a summary for this text.",
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    }, [book, toast]);
 
+    useEffect(() => {
         if (book) {
             getSummary();
         }
-    }, [book, toast]);
+    }, [book, getSummary]);
+
+    const handleCopy = () => {
+        if (summary) {
+            const textToCopy = `Title: ${book.title}\n\nSummary:\n${summary.summary}\n\nKey Findings:\n${summary.keyFindings.join('\n- ')}`;
+            navigator.clipboard.writeText(textToCopy);
+            toast({ title: "Copied to clipboard!" });
+        }
+    };
+
+    const handleDownload = () => {
+        if (summary) {
+            const textToDownload = `Title: ${book.title}\nAuthor: ${book.author || 'Ancient Seers'}\n\nSummary:\n${summary.summary}\n\nKey Findings:\n- ${summary.keyFindings.join('\n- ')}`;
+            const blob = new Blob([textToDownload], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${book.title.replace(/ /g, '_')}_summary.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast({ title: "Download started." });
+        }
+    };
+    
+    const handleTranslate = async (language: string) => {
+        if (!summary) return;
+        setIsTranslating(true);
+        try {
+            const fullText = `Summary:\n${summary.summary}\n\nKey Findings:\n${summary.keyFindings.join('\n- ')}`;
+            const result = await translateTextAction({ textToTranslate: fullText, targetLanguage: language });
+            
+            // Simple parsing of the translated text
+            const [summaryPart, findingsPart] = result.translatedText.split('Key Findings:');
+            const translatedSummary = summaryPart.replace('Summary:', '').trim();
+            const translatedFindings = findingsPart ? findingsPart.trim().split('\n- ').filter(s => s) : [];
+
+            setSummary({
+                summary: translatedSummary,
+                keyFindings: translatedFindings,
+            });
+
+            toast({ title: `Translated to ${language}` });
+
+        } catch (error) {
+             toast({
+                variant: "destructive",
+                title: "Translation Error",
+                description: "Could not translate the text.",
+            });
+        } finally {
+            setIsTranslating(false);
+        }
+    };
 
 
     return (
@@ -271,18 +334,29 @@ function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
                                     ))}
                                 </ul>
                             </div>
-                            <div className="flex items-center justify-end gap-2 pt-4">
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <Languages className="w-4 h-4" />
-                                </Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <div className="flex items-center justify-center gap-2 pt-4">
+                               <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8" disabled={isTranslating}>
+                                            <Languages className="w-4 h-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="center">
+                                        {indianLanguages.map(lang => (
+                                            <DropdownMenuItem key={lang} onSelect={() => handleTranslate(lang)}>
+                                                {lang}
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleCopy}>
                                     <Copy className="w-4 h-4" />
                                 </Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleDownload}>
                                     <Download className="w-4 h-4" />
                                 </Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <RefreshCw className="w-4 h-4" />
+                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={getSummary}>
+                                    <RefreshCw className={cn("w-4 h-4", (isLoading || isTranslating) && "animate-spin")} />
                                 </Button>
                             </div>
                         </>
@@ -383,5 +457,3 @@ function BeginTab() {
     </div>
   );
 }
-
-    

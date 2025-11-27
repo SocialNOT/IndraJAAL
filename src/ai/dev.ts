@@ -13,3 +13,4 @@ import '@/ai/flows/vritti-guide.ts';
 import '@/ai/flows/iks-research-assistant.ts';
 import '@/ai/flows/iks-research-assistant-schemas.ts';
 import '@/ai/flows/book-summary-generation.ts';
+import '@/ai/flows/translate-text.ts';
