@@ -46,6 +46,14 @@ const paths = [
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState("explore");
+  const [activeTopics, setActiveTopics] = useState<string[]>([]);
+
+  const addTopic = (topic: string) => {
+    if (!activeTopics.includes(topic)) {
+      setActiveTopics(prev => [...prev, topic]);
+    }
+    setActiveTab("universe");
+  };
 
   return (
     <ModuleScreen
@@ -84,12 +92,19 @@ export default function HomePage() {
         </div>
       }
       tabs={<ModuleTabs tabs={tabs} value={activeTab} onChange={setActiveTab} />}
-      content={<HomeContent tab={activeTab} />}
+      content={<HomeContent tab={activeTab} activeTopics={activeTopics} addTopic={addTopic} />}
     />
   );
 }
 
-function HomeContent({ tab }: { tab: string }) {
+type HomeContentProps = {
+  tab: string;
+  activeTopics: string[];
+  addTopic: (topic: string) => void;
+};
+
+
+function HomeContent({ tab, activeTopics, addTopic }: HomeContentProps) {
   return (
     <AnimatePresence mode="wait">
       <motion.div
@@ -100,9 +115,9 @@ function HomeContent({ tab }: { tab: string }) {
         transition={{ duration: 0.25 }}
       >
         {tab === "paths" && <PathsTab />}
-        {tab === "universe" && <UniverseTab />}
+        {tab === "universe" && <UniverseTab topics={activeTopics} />}
         {tab === "begin" && <BeginTab />}
-        {tab === "explore" && <ExploreTab />}
+        {tab === "explore" && <ExploreTab onContinueReading={addTopic} />}
       </motion.div>
     </AnimatePresence>
   );
@@ -110,7 +125,7 @@ function HomeContent({ tab }: { tab: string }) {
 
 type Book = typeof homeLibrary[0];
 
-function ExploreTab() {
+function ExploreTab({ onContinueReading }: { onContinueReading: (topic: string) => void }) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [expandedBookId, setExpandedBookId] = useState<string | null>(null);
 
@@ -180,12 +195,13 @@ function ExploreTab() {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.07 }}
-                            className="cursor-pointer group"
+                            className="group"
                         >
                             <BookshelfItem
                                 book={book}
                                 isExpanded={expandedBookId === book.title}
                                 onToggle={() => handleToggleBook(book.title)}
+                                onContinueReading={onContinueReading}
                             />
                         </motion.div>
                     ))}
@@ -197,13 +213,12 @@ function ExploreTab() {
   );
 }
 
-function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded: boolean, onToggle: () => void }) {
+function BookshelfItem({ book, isExpanded, onToggle, onContinueReading }: { book: Book; isExpanded: boolean, onToggle: () => void; onContinueReading: (topic: string) => void; }) {
     const [summary, setSummary] = useState<BookSummaryOutput | null>(null);
     const [translatedSummary, setTranslatedSummary] = useState<BookSummaryOutput | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isTranslating, setIsTranslating] = useState(false);
     const { toast } = useToast();
-    const router = useRouter();
 
     const getSummary = useCallback(async (forceRegenerate = false) => {
         if (summary && !forceRegenerate) return;
@@ -251,11 +266,9 @@ function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded:
             setIsTranslating(false);
         }
     }
-    
+
     const handleContinueReading = () => {
-        const path = categoryToModuleMap[book.category as BookCategory] || '/knowledge';
-        sessionStorage.setItem('ikx-context-item', book.title);
-        router.push(path);
+        onContinueReading(book.title);
     };
 
     const displaySummary = translatedSummary || summary;
@@ -368,14 +381,37 @@ function PathsTab() {
   );
 }
 
-function UniverseTab() {
+function UniverseTab({ topics }: { topics: string[] }) {
+    if (topics.length === 0) {
+        return (
+            <div className="flex flex-col items-center justify-center h-64 text-center">
+                <BrainCircuit className="w-12 h-12 text-muted-foreground/50 mb-4" />
+                <h3 className="text-lg font-semibold">Your Universe is Forming</h3>
+                <p className="text-muted-foreground text-sm max-w-xs mt-2">
+                    As you read and engage with texts, your personal knowledge universe will grow here. Start exploring to begin.
+                </p>
+            </div>
+        );
+    }
+
     return (
-        <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground text-center">
-                Knowledge Constellation coming soon.
-            </p>
+        <div className="space-y-3">
+            <h2 className="text-lg font-headline font-bold">Your Active Topics</h2>
+            {topics.map((topic, index) => (
+                <motion.div
+                    key={topic}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                >
+                    <Card className="p-4 hover:bg-muted/50 transition-colors cursor-pointer">
+                        <h3 className="font-semibold text-sm">{topic}</h3>
+                        <p className="text-xs text-muted-foreground">Tap to continue your chat with IndraJAAL.</p>
+                    </Card>
+                </motion.div>
+            ))}
         </div>
-    )
+    );
 }
 
 
@@ -425,7 +461,5 @@ function BeginTab() {
     </div>
   );
 }
-
-    
 
     
