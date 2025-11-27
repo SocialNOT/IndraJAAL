@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { categoryToModuleMap, type BookCategory } from "@/lib/data/module-mapping";
 
 
 const tabs: TabDef[] = [
@@ -252,8 +253,9 @@ function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded:
     }
     
     const handleContinueReading = () => {
-        sessionStorage.setItem('researchTopic', book.title);
-        router.push('/research');
+        const path = categoryToModuleMap[book.category as BookCategory] || '/knowledge';
+        sessionStorage.setItem('ikx-context-item', book.title);
+        router.push(path);
     };
 
     const displaySummary = translatedSummary || summary;
@@ -423,5 +425,7 @@ function BeginTab() {
     </div>
   );
 }
+
+    
 
     
