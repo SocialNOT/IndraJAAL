@@ -7,9 +7,10 @@ type Props = {
   subtitle: string;
   level?: "Basic" | "Intermediate" | "Advanced" | "Sage";
   onLevelChange?: () => void;
+  children?: ReactNode;
 };
 
-export function ModuleHeader({ icon, title, subtitle, level, onLevelChange }: Props) {
+export function ModuleHeader({ icon, title, subtitle, level, onLevelChange, children }: Props) {
   return (
     <div className="flex items-center gap-3">
       <motion.div
@@ -24,6 +25,8 @@ export function ModuleHeader({ icon, title, subtitle, level, onLevelChange }: Pr
         <h1 className="text-base font-semibold leading-tight">{title}</h1>
         <p className="text-xs text-muted-foreground">{subtitle}</p>
       </div>
+
+      {children}
 
       {level && onLevelChange && (
         <motion.button

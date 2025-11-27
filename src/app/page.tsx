@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
 import { ModuleTabs, TabDef } from "@/components/layout/ModuleTabs";
@@ -13,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { AnimatePresence, motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
-import { ArrowLeft, BookOpen, BrainCircuit, Loader, Languages, Copy, Download, RefreshCw } from "lucide-react";
+import { ArrowLeft, BookOpen, BrainCircuit, Loader, Languages, Copy, Download, RefreshCw, Settings, User, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BookSummaryOutput } from "@/ai/flows/book-summary-generation";
 import { generateBookSummaryAction, translateTextAction, type TranslateTextInput, type TranslateTextOutput } from "@/app/actions";
@@ -23,6 +24,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 
 
@@ -48,12 +50,37 @@ export default function HomePage() {
     <ModuleScreen
       themeId="home"
       header={
-        <ModuleHeader
-          icon={<span>🕉️</span>}
-          title="IndraJAAL"
-          subtitle="Your mentor for navigating ancient wisdom."
-          level="Seeker"
-        />
+        <div className="flex items-center justify-between w-full">
+            <ModuleHeader
+              icon={<span>🕉️</span>}
+              title="IndraJAAL"
+              subtitle="Your mentor for navigating ancient wisdom."
+            />
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <Settings className="h-5 w-5" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuItem asChild>
+                        <Link href="/profile">
+                            <User className="mr-2 h-4 w-4" />
+                            <span>Profile</span>
+                        </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem>
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Settings</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem>
+                         <MessageSquare className="mr-2 h-4 w-4" />
+                        <span>Feedback</span>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
       }
       tabs={<ModuleTabs tabs={tabs} value={activeTab} onChange={setActiveTab} />}
       content={<HomeContent tab={activeTab} />}
