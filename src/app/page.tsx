@@ -111,23 +111,19 @@ type Book = typeof homeLibrary[0];
 
 function ExploreTab() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
+  const [expandedBookId, setExpandedBookId] = useState<string | null>(null);
 
   const books = selectedCategory
     ? homeLibrary.filter(book => book.category === selectedCategory)
     : [];
-  
-  const handleSelectBook = (book: Book) => {
-    setSelectedBook(book);
-  };
-
-  const handleBackToBookshelf = () => {
-    setSelectedBook(null);
-  }
 
   const handleBackToCategories = () => {
     setSelectedCategory(null);
-    setSelectedBook(null);
+    setExpandedBookId(null);
+  }
+  
+  const handleToggleBook = (bookTitle: string) => {
+    setExpandedBookId(prev => prev === bookTitle ? null : bookTitle);
   }
 
   return (
@@ -163,7 +159,7 @@ function ExploreTab() {
             );
           })}
         </motion.div>
-      ) : !selectedBook ? (
+      ) : (
         <motion.div
           key="bookshelf"
           initial={{ opacity: 0, x: 30 }}
@@ -171,286 +167,112 @@ function ExploreTab() {
           exit={{ opacity: 0, x: -30 }}
           transition={{ duration: 0.3 }}
         >
-          <BookshelfView
-            category={selectedCategory}
-            books={books}
-            onSelectBook={handleSelectBook}
-            onBack={handleBackToCategories}
-          />
-        </motion.div>
-      ) : (
-         <motion.div
-          key="book-view"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          transition={{ duration: 0.3 }}
-        >
-            <BookView book={selectedBook} onBack={handleBackToBookshelf} />
+            <div className="space-y-4">
+                <Button variant="ghost" onClick={handleBackToCategories} className="mb-2">
+                    <ArrowLeft className="mr-2" /> Back to Categories
+                </Button>
+                <h2 className="text-xl font-headline font-bold text-foreground">{selectedCategory}</h2>
+                <div className="grid grid-cols-1 gap-3">
+                    {books.map((book, index) => (
+                        <motion.div
+                            key={book.title}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.07 }}
+                            className="cursor-pointer group"
+                        >
+                            <BookshelfItem
+                                book={book}
+                                isExpanded={expandedBookId === book.title}
+                                onToggle={() => handleToggleBook(book.title)}
+                            />
+                        </motion.div>
+                    ))}
+                </div>
+            </div>
         </motion.div>
       )}
     </AnimatePresence>
   );
 }
 
-function BookshelfView({ category, books, onSelectBook, onBack }: { category: string; books: Book[], onSelectBook: (book: Book) => void; onBack: () => void }) {
-  return (
-    <div className="space-y-4">
-      <Button variant="ghost" onClick={onBack} className="mb-2">
-        <ArrowLeft className="mr-2" /> Back to Categories
-      </Button>
-      <h2 className="text-xl font-headline font-bold text-foreground">{category}</h2>
-      <div className="grid grid-cols-1 gap-4">
-        {books.map((book, index) => (
-          <motion.div
-            key={book.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.07 }}
-            className="cursor-pointer group"
-            onClick={() => onSelectBook(book)}
-          >
-            <Card className="p-4 flex flex-col justify-between h-40 bg-muted/30 hover:bg-muted/60 transition-colors">
-                 <div>
-                    <p className="text-[10px] text-primary font-bold uppercase tracking-wider">{book.category}</p>
-                    <h3 className="text-md font-semibold text-foreground break-words">
-                        {book.title}
-                    </h3>
-                </div>
-                <div className="flex justify-between items-end">
-                    <p className="text-xs text-muted-foreground font-medium">{book.author || 'Ancient Seers'}</p>
-                    <p className="text-xs text-primary font-semibold group-hover:underline">Explore →</p>
-                </div>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function AnimatedText({ text }: { text: string }) {
-  const words = text.split(" ");
-  const container = {
-    hidden: { opacity: 0 },
-    visible: (i = 1) => ({
-      opacity: 1,
-      transition: { staggerChildren: 0.03, delayChildren: 0.04 * i },
-    }),
-  };
-  const child = {
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        damping: 12,
-        stiffness: 100,
-      },
-    },
-    hidden: {
-      opacity: 0,
-      y: 20,
-      transition: {
-        type: "spring",
-        damping: 12,
-        stiffness: 100,
-      },
-    },
-  };
-
-  return (
-    <motion.div
-      className="flex flex-wrap"
-      variants={container}
-      initial="hidden"
-      animate="visible"
-    >
-      {words.map((word, index) => (
-        <motion.span variants={child} className="mr-1.5" key={index}>
-          {word}
-        </motion.span>
-      ))}
-    </motion.div>
-  );
-}
-
-
-const indianLanguages = [
-    "Hindi", "Bengali", "Tamil", "Telugu", "Marathi", "Gujarati", "Kannada", "Malayalam", "Punjabi",
-];
-
-function BookView({ book, onBack }: { book: Book, onBack: () => void }) {
+function BookshelfItem({ book, isExpanded, onToggle }: { book: Book; isExpanded: boolean, onToggle: () => void }) {
     const [summary, setSummary] = useState<BookSummaryOutput | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [isTranslating, setIsTranslating] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
 
     const getSummary = useCallback(async () => {
+        if (summary) return; // Don't re-fetch if already loaded
         setIsLoading(true);
         try {
             const result = await generateBookSummaryAction({ title: book.title, author: book.author });
             setSummary(result);
         } catch (error) {
-            console.error("Failed to get book summary:", error);
-            toast({
-                variant: "destructive",
-                title: "AI Error",
-                description: "IndraJAAL was unable to generate a summary for this text.",
-            });
+            toast({ variant: "destructive", title: "AI Error", description: "IndraJAAL was unable to generate a summary." });
         } finally {
             setIsLoading(false);
         }
-    }, [book, toast]);
+    }, [book, summary, toast]);
 
     useEffect(() => {
-        if (book) {
+        if (isExpanded) {
             getSummary();
         }
-    }, [book, getSummary]);
-
-    const handleCopy = () => {
-        if (summary) {
-            const textToCopy = `Title: ${book.title}\n\nSummary:\n${summary.summary}\n\nKey Findings:\n${summary.keyFindings.join('\n- ')}`;
-            navigator.clipboard.writeText(textToCopy);
-            toast({ title: "Copied to clipboard!" });
-        }
-    };
-
-    const handleDownload = () => {
-        if (summary) {
-            const textToDownload = `Title: ${book.title}\nAuthor: ${book.author || 'Ancient Seers'}\n\nSummary:\n- ${summary.summary}\n\nKey Findings:\n- ${summary.keyFindings.join('\n- ')}`;
-            const blob = new Blob([textToDownload], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${book.title.replace(/ /g, '_')}_summary.txt`;
-            a.click();
-            URL.revokeObjectURL(url);
-            toast({ title: "Download started." });
-        }
-    };
-    
-    const handleTranslate = async (language: string) => {
-        if (!summary) return;
-        setIsTranslating(true);
-        try {
-            const fullText = `Summary:\n${summary.summary}\n\nKey Findings:\n${summary.keyFindings.join('\n- ')}`;
-            const result = await translateTextAction({ textToTranslate: fullText, targetLanguage: language });
-            
-            // Simple parsing of the translated text
-            const [summaryPart, findingsPart] = result.translatedText.split('Key Findings:');
-            const translatedSummary = summaryPart.replace('Summary:', '').trim();
-            const translatedFindings = findingsPart ? findingsPart.trim().split('\n- ').filter(s => s) : [];
-
-            setSummary({
-                summary: translatedSummary,
-                keyFindings: translatedFindings,
-            });
-
-            toast({ title: `Translated to ${language}` });
-
-        } catch (error) {
-             toast({
-                variant: "destructive",
-                title: "Translation Error",
-                description: "Could not translate the text.",
-            });
-        } finally {
-            setIsTranslating(false);
-        }
-    };
-
+    }, [isExpanded, getSummary]);
 
     return (
-        <div className="space-y-4 pb-8">
-            <Button variant="ghost" onClick={onBack} className="mb-2">
-                <ArrowLeft className="mr-2" /> Back to Bookshelf
-            </Button>
-            <Card>
-                <CardHeader>
+        <Card className="p-3 bg-muted/30 hover:bg-muted/60 transition-colors overflow-hidden">
+            <div onClick={onToggle} className="cursor-pointer">
+                <p className="text-[10px] text-primary font-bold uppercase tracking-wider">{book.category}</p>
+                <h3 className="text-md font-semibold text-foreground break-words">
+                    {book.title}
+                </h3>
+                <p className="text-xs text-muted-foreground font-medium">{book.author || 'Ancient Seers'}</p>
+            </div>
+            
+            <AnimatePresence>
+                {isExpanded && (
                     <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.5 }}
+                        key="content"
+                        initial="collapsed"
+                        animate="open"
+                        exit="collapsed"
+                        variants={{
+                            open: { opacity: 1, height: "auto", marginTop: '1rem' },
+                            collapsed: { opacity: 0, height: 0, marginTop: '0rem' },
+                        }}
+                        transition={{ duration: 0.4, ease: [0.04, 0.62, 0.23, 0.98] }}
+                        className="overflow-hidden"
                     >
-                      <CardTitle className="font-headline text-2xl">
-                          <AnimatedText text={book.title} />
-                      </CardTitle>
-                    </motion.div>
-                    <CardDescription>{book.category}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    {isLoading ? (
-                        <div className="flex flex-col items-center justify-center space-y-4 py-8">
-                           <Loader className="animate-spin text-primary" />
-                           <p className="text-muted-foreground text-sm">IndraJAAL is reading...</p>
-                        </div>
-                    ) : summary ? (
-                        <AnimatePresence>
-                          <motion.div
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ duration: 0.5, delay: 0.2 }}
-                              className="space-y-4"
-                          >
-                            <div>
-                                <h4 className="font-semibold text-sm mb-2">Summary</h4>
-                                <p className="text-muted-foreground text-sm">
-                                    {summary.summary}
-                                </p>
+                        {isLoading ? (
+                            <div className="flex items-center justify-center space-x-2 py-4">
+                               <Loader className="animate-spin text-primary h-4 w-4" />
+                               <p className="text-muted-foreground text-xs">IndraJAAL is reading...</p>
                             </div>
-                             <div>
-                                <h4 className="font-semibold text-sm mb-2">Key Findings</h4>
-                                <ul className="list-disc list-inside text-muted-foreground text-sm space-y-1">
-                                    {summary.keyFindings.map((finding, index) => (
-                                        <li key={index}>{finding}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                            <div className="flex items-center justify-center gap-2 pt-4">
-                               <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8" disabled={isTranslating}>
-                                            <Languages className="w-4 h-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="center">
-                                        {indianLanguages.map(lang => (
-                                            <DropdownMenuItem key={lang} onSelect={() => handleTranslate(lang)}>
-                                                {lang}
-                                            </DropdownMenuItem>
+                        ) : summary ? (
+                            <div className="space-y-3 pt-2 text-xs text-muted-foreground">
+                                <div>
+                                    <h4 className="font-semibold text-foreground mb-1">Summary</h4>
+                                    <p>{summary.summary}</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold text-foreground mb-1">Key Findings</h4>
+                                    <ul className="list-disc list-inside space-y-1">
+                                        {summary.keyFindings.map((finding, index) => (
+                                            <li key={index}>{finding}</li>
                                         ))}
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleCopy}>
-                                    <Copy className="w-4 h-4" />
-                                </Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleDownload}>
-                                    <Download className="w-4 h-4" />
-                                </Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={getSummary}>
-                                    <RefreshCw className={cn("w-4 h-4", (isLoading || isTranslating) && "animate-spin")} />
-                                </Button>
+                                    </ul>
+                                </div>
                             </div>
-                          </motion.div>
-                        </AnimatePresence>
-                    ) : (
-                         <div className="text-muted-foreground text-center py-8">
-                            Could not load summary.
-                         </div>
-                    )}
-                </CardContent>
-                <CardFooter className="flex flex-col gap-2">
-                   <Button className="w-full" disabled={isLoading}>
-                        <BrainCircuit className="mr-2" /> Read with IndraJAAL
-                    </Button>
-                    <Button variant="outline" className="w-full" disabled={isLoading}>
-                        <BookOpen className="mr-2" /> View Original Source
-                    </Button>
-                </CardFooter>
-            </Card>
-        </div>
+                        ) : (
+                             <div className="text-muted-foreground text-center py-4 text-xs">
+                                Could not load summary.
+                             </div>
+                        )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </Card>
     )
 }
 
