@@ -1,7 +1,8 @@
+
 "use client";
 
 import { usePathname } from 'next/navigation';
-import { BookOpen, Sun, BrainCircuit, Shield, Microscope, Home, FlaskConical, MoreHorizontal } from 'lucide-react';
+import { BookOpen, Sun, BrainCircuit, Shield, Microscope, Home, FlaskConical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from "framer-motion";
 import { useState } from 'react';
@@ -29,12 +30,8 @@ export default function BottomNav({ activeModule, setActiveModule }: BottomNavPr
   const router = useRouter();
 
 
-  const handleNavigation = (id: ModuleId | 'more') => {
-      if (id === 'more') {
-        router.push('/more');
-      } else {
-        setActiveModule(id);
-      }
+  const handleNavigation = (id: ModuleId) => {
+    setActiveModule(id);
   }
 
   return (
@@ -76,30 +73,6 @@ export default function BottomNav({ activeModule, setActiveModule }: BottomNavPr
             </div>
           );
         })}
-        <div 
-            onClick={() => handleNavigation('more')}
-            className="relative flex-1 h-full flex items-center justify-center group cursor-pointer"
-            onMouseEnter={() => setHoveredItem('more')}
-            onMouseLeave={() => setHoveredItem(null)}
-        >
-             <div className="flex flex-col items-center justify-center gap-1 transition-colors duration-200">
-                <MoreHorizontal className={cn(
-                    "w-5 h-5 transition-colors text-muted-foreground group-hover:text-primary",
-                    usePathname() === '/more' && 'text-primary'
-                )} />
-                 <span className={cn(
-                  "text-[10px] font-medium transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 opacity-0",
-                   (hoveredItem === 'more' || usePathname() === '/more') && 'opacity-100',
-                   usePathname() === '/more' ? "text-primary" : "text-muted-foreground"
-                )}>More</span>
-            </div>
-             {usePathname() === '/more' && (
-                <motion.div
-                  layoutId="bottom-nav-active-indicator"
-                  className="absolute bottom-0 h-0.5 w-8 rounded-full bg-primary"
-                />
-              )}
-        </div>
       </nav>
     </footer>
   );
