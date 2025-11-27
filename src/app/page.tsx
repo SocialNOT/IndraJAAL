@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
 import { ArrowLeft, BookOpen, BrainCircuit } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 
 const tabs: TabDef[] = [
@@ -159,23 +160,46 @@ function ExploreTab() {
 function BookshelfView({ category, books, onSelectBook, onBack }: { category: string; books: Book[], onSelectBook: (book: Book) => void; onBack: () => void }) {
   return (
     <div className="space-y-4">
-       <Button variant="ghost" onClick={onBack} className="mb-2">
+      <Button variant="ghost" onClick={onBack} className="mb-2">
         <ArrowLeft className="mr-2" /> Back to Categories
       </Button>
       <h2 className="text-xl font-headline font-bold text-foreground">{category}</h2>
-      <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-4">
         {books.map((book, index) => (
           <motion.div
             key={book.title}
-            initial={{ opacity: 0, y: 20, rotateX: -10 }}
-            animate={{ opacity: 1, y: 0, rotateX: 0 }}
-            transition={{ delay: index * 0.07, type: "spring", stiffness: 300, damping: 25 }}
-            className="origin-bottom cursor-pointer"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.07 }}
+            className="cursor-pointer group"
             onClick={() => onSelectBook(book)}
           >
-            <Card className="p-3 transition-colors hover:bg-muted/50">
-              <h3 className="text-sm font-semibold">{book.title}</h3>
-            </Card>
+            <div className="relative aspect-[3/4] p-4 flex items-end justify-center rounded-md bg-muted/50 border shadow-sm transition-all duration-300 group-hover:scale-105 group-hover:shadow-lg">
+              <div
+                className="absolute inset-0 rounded-md bg-card/80 transition-colors duration-300 group-hover:bg-card"
+                style={{
+                  clipPath: 'polygon(0 5%, 100% 0, 100% 95%, 0% 100%)',
+                  transform: 'rotate(-2deg)'
+                }}
+              />
+              <div
+                className="absolute inset-0 rounded-md bg-card/60 transition-colors duration-300 group-hover:bg-card/80"
+                style={{
+                  clipPath: 'polygon(0 3%, 100% 0, 100% 97%, 0% 100%)',
+                  transform: 'rotate(2deg)'
+                }}
+              />
+              <div className="relative z-10 text-center">
+                <h3 className="text-xs font-semibold text-foreground break-words line-clamp-3 p-1">
+                  {book.title}
+                </h3>
+              </div>
+            </div>
+
+            <div className="text-center mt-2">
+              <p className="text-xs text-muted-foreground font-medium truncate">{book.author || 'Ancient Seers'}</p>
+              <p className="text-xs text-primary font-semibold group-hover:underline">Read Now</p>
+            </div>
           </motion.div>
         ))}
       </div>
