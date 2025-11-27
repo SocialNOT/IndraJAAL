@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -11,7 +12,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { AnimatePresence, motion } from "framer-motion";
 import * as Icons from "lucide-react";
-import { libraryCategories } from "@/lib/data/home-library";
+import { libraryCategories, homeLibrary } from "@/lib/data/home-library";
+import { ArrowLeft } from "lucide-react";
+
 
 const tabs: TabDef[] = [
   { id: "explore", label: "Explore" },
@@ -68,46 +71,88 @@ function HomeContent({ tab }: { tab: string }) {
 }
 
 function ExploreTab() {
-  const router = useRouter();
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
-  const getRoute = (category: string) => {
-    switch(category) {
-        case 'Medical Sciences': return '/ayurveda';
-        case 'Yoga & Tantra': return '/psychology';
-        case 'Literature & Linguistics': return '/library';
-        case 'Darśanas': return '/library';
-        case 'Vedic Corpus': return '/library';
-        case 'Performance Arts': return '/shastra';
-        case 'Buddhist & Jain Canons': return '/research';
-        default: return '/research';
-    }
-  }
+  const books = selectedCategory
+    ? homeLibrary.filter(book => book.category === selectedCategory)
+    : [];
 
   return (
-    <div className="grid grid-cols-2 gap-3">
-      {libraryCategories.map((cat, index) => {
-        const Icon = Icons[cat.icon as keyof typeof Icons] || Icons.Book;
-        return (
+    <AnimatePresence mode="wait">
+      {selectedCategory ? (
+        <motion.div
+          key="bookshelf"
+          initial={{ opacity: 0, x: 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -30 }}
+          transition={{ duration: 0.3 }}
+        >
+          <BookshelfView
+            category={selectedCategory}
+            books={books}
+            onBack={() => setSelectedCategory(null)}
+          />
+        </motion.div>
+      ) : (
+        <motion.div
+          key="grid"
+          initial={{ opacity: 0, x: -30 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: 30 }}
+          transition={{ duration: 0.3 }}
+          className="grid grid-cols-2 gap-3"
+        >
+          {libraryCategories.map((cat, index) => {
+            const Icon = Icons[cat.icon as keyof typeof Icons] || Icons.Book;
+            return (
+              <motion.div
+                key={cat.name}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+                whileTap={{ scale: 0.97 }}
+                whileHover={{ scale: 1.02, boxShadow: "0 8px 30px rgba(0,0,0,0.12)" }}
+                className="cursor-pointer"
+                onClick={() => setSelectedCategory(cat.name)}
+              >
+                <Card className="p-3 h-full flex flex-col justify-center">
+                  <Icon className="w-6 h-6 text-primary mb-2" />
+                  <h3 className="text-sm font-semibold">{cat.name}</h3>
+                  <p className="text-xs text-muted-foreground">{cat.description}</p>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function BookshelfView({ category, books, onBack }: { category: string; books: typeof homeLibrary, onBack: () => void }) {
+  return (
+    <div className="space-y-4">
+       <Button variant="ghost" onClick={onBack} className="mb-2">
+        <ArrowLeft className="mr-2" /> Back to Categories
+      </Button>
+      <h2 className="text-xl font-headline font-bold text-foreground">{category}</h2>
+      <div className="space-y-2">
+        {books.map((book, index) => (
           <motion.div
-            key={cat.name}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.05 }}
-            whileTap={{ scale: 0.97 }}
-            whileHover={{ scale: 1.02, boxShadow: "0 8px 30px rgba(0,0,0,0.12)" }}
-            className="cursor-pointer"
-            onClick={() => router.push(getRoute(cat.name))}
+            key={book.title}
+            initial={{ opacity: 0, y: 20, rotateX: -10 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            transition={{ delay: index * 0.07, type: "spring", stiffness: 300, damping: 25 }}
+            className="origin-bottom"
           >
-            <Card className="p-3 h-full flex flex-col justify-center">
-              <Icon className="w-6 h-6 text-primary mb-2" />
-              <h3 className="text-sm font-semibold">{cat.name}</h3>
-              <p className="text-xs text-muted-foreground">{cat.description}</p>
+            <Card className="p-3 transition-colors hover:bg-muted/50 cursor-pointer">
+              <h3 className="text-sm font-semibold">{book.title}</h3>
             </Card>
           </motion.div>
-        );
-      })}
+        ))}
+      </div>
     </div>
-  );
+  )
 }
 
 
