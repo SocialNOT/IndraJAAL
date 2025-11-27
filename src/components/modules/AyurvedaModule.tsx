@@ -4,10 +4,10 @@ import { useState } from "react";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
 import { ModuleTabs, TabDef } from "@/components/layout/ModuleTabs";
-import { DoshaTab } from "./tabs/DoshaTab";
-import { LifestyleTab } from "./tabs/LifestyleTab";
-import { FoodTab } from "./tabs/FoodTab";
-import { AyurvedaLearnTab } from "./tabs/AyurvedaLearnTab";
+import { DoshaTab } from "@/app/(app)/ayurveda/tabs/DoshaTab";
+import { LifestyleTab } from "@/app/(app)/ayurveda/tabs/LifestyleTab";
+import { FoodTab } from "@/app/(app)/ayurveda/tabs/FoodTab";
+import { AyurvedaLearnTab } from "@/app/(app)/ayurveda/tabs/AyurvedaLearnTab";
 
 const tabs: TabDef[] = [
   { id: "dosha", label: "Dosha" },
@@ -16,7 +16,7 @@ const tabs: TabDef[] = [
   { id: "learn", label: "Learn" }
 ];
 
-export default function AyurvedaPage() {
+export function AyurvedaModule() {
   const [active, setActive] = useState("dosha");
 
   return (

@@ -16,7 +16,7 @@ const tabs: TabDef[] = [
   { id: "insights", label: "Insights" }
 ];
 
-export default function ResearchPage() {
+export function ResearchModule() {
   const [activeTab, setActiveTab] = useState("overview");
 
   return (

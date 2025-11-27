@@ -5,10 +5,10 @@ import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
 import { ModuleTabs, TabDef } from "@/components/layout/ModuleTabs";
 import { getMantraGuideResponseAction } from "@/app/actions";
-import { MantrasTab } from "./tabs/MantrasTab";
-import { TeachingsTab } from "./tabs/TeachingsTab";
-import { RitualsTab } from "./tabs/RitualsTab";
-import { ShastraAskTab } from "./tabs/ShastraAskTab";
+import { MantrasTab } from "@/app/(app)/shastra/tabs/MantrasTab";
+import { TeachingsTab } from "@/app/(app)/shastra/tabs/TeachingsTab";
+import { RitualsTab } from "@/app/(app)/shastra/tabs/RitualsTab";
+import { ShastraAskTab } from "@/app/(app)/shastra/tabs/ShastraAskTab";
 
 const tabs: TabDef[] = [
   { id: "mantras", label: "Mantras" },
@@ -17,7 +17,7 @@ const tabs: TabDef[] = [
   { id: "ask", label: "Ask" },
 ];
 
-export default function ShastraPage() {
+export function ShastraModule() {
   const [activeTab, setActiveTab] = useState("mantras");
   
   return (

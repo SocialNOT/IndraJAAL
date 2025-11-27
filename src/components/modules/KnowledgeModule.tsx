@@ -4,10 +4,10 @@ import { useState } from "react";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
 import { ModuleTabs, TabDef } from "@/components/layout/ModuleTabs";
-import { StartersTab } from "./tabs/StartersTab";
-import { LibraryTab } from "./tabs/LibraryTab";
-import { ConceptsTab } from "./tabs/ConceptsTab";
-import { MapTab } from "./tabs/MapTab";
+import { StartersTab } from "@/app/(app)/knowledge/tabs/StartersTab";
+import { LibraryTab } from "@/app/(app)/knowledge/tabs/LibraryTab";
+import { ConceptsTab } from "@/app/(app)/knowledge/tabs/ConceptsTab";
+import { MapTab } from "@/app/(app)/knowledge/tabs/MapTab";
 
 const tabs: TabDef[] = [
   { id: "starters", label: "Starters" },
@@ -16,7 +16,7 @@ const tabs: TabDef[] = [
   { id: "map", label: "Map" }
 ];
 
-export default function KnowledgePage() {
+export function KnowledgeModule() {
   const [activeTab, setActiveTab] = useState("starters");
 
   return (

@@ -2,7 +2,6 @@
 
 import { ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import BottomNav from "./BottomNav";
 
 type ModuleScreenProps = {
   themeId:
@@ -58,7 +57,6 @@ export function ModuleScreen({ themeId, header, tabs, content }: ModuleScreenPro
         </main>
       </div>
       
-      <BottomNav />
     </div>
   );
 }

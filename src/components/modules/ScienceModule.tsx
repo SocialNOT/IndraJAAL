@@ -4,10 +4,10 @@ import { useState } from "react";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
 import { ModuleTabs, TabDef } from "@/components/layout/ModuleTabs";
-import { TopicsTab } from "./tabs/TopicsTab";
-import { ScienceResearchTab } from "./tabs/ScienceResearchTab";
-import { CompareTab } from "./tabs/CompareTab";
-import { LabTab } from "./tabs/LabTab";
+import { TopicsTab } from "@/app/(app)/science/tabs/TopicsTab";
+import { ScienceResearchTab } from "@/app/(app)/science/tabs/ScienceResearchTab";
+import { CompareTab } from "@/app/(app)/science/tabs/CompareTab";
+import { LabTab } from "@/app/(app)/science/tabs/LabTab";
 
 const tabs: TabDef[] = [
   { id: "topics", label: "Topics" },
@@ -16,7 +16,7 @@ const tabs: TabDef[] = [
   { id: "lab", label: "Lab" }
 ];
 
-export default function SciencePage() {
+export function ScienceModule() {
   const [activeTab, setActiveTab] = useState("topics");
 
   return (

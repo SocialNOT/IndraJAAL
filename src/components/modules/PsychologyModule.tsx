@@ -4,10 +4,10 @@ import { useState } from "react";
 import { ModuleScreen } from "@/components/layout/ModuleScreen";
 import { ModuleHeader } from "@/components/layout/ModuleHeader";
 import { ModuleTabs, TabDef } from "@/components/layout/ModuleTabs";
-import { ConceptsTab } from "./tabs/ConceptsTab";
-import { PracticesTab } from "./tabs/PracticesTab";
-import { JournalTab } from "./tabs/JournalTab";
-import { ReflectTab } from "./tabs/ReflectTab";
+import { ConceptsTab } from "@/app/(app)/psychology/tabs/ConceptsTab";
+import { PracticesTab } from "@/app/(app)/psychology/tabs/PracticesTab";
+import { JournalTab } from "@/app/(app)/psychology/tabs/JournalTab";
+import { ReflectTab } from "@/app/(app)/psychology/tabs/ReflectTab";
 
 const tabs: TabDef[] = [
   { id: "concepts", label: "Concepts" },
@@ -16,7 +16,7 @@ const tabs: TabDef[] = [
   { id: "reflect", label: "Reflect" }
 ];
 
-export default function PsychologyPage() {
+export function PsychologyModule() {
   const [active, setActive] = useState("concepts");
 
   return (
